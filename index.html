@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aribu - Plataforma Integral Wayuunaiki</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
@@ -277,7 +278,8 @@
             background-color: #fef2f2;
             border: 2px solid #fecaca;
         }
-            /* Petroglifos de fondo responsive: cambian de forma con scroll y reaccionan al raton */
+
+        /* Petroglifos de fondo responsive: cambian de forma con scroll y reaccionan al raton */
         #petroglyph-bg-layer {
             position: fixed;
             inset: 0;
@@ -345,7 +347,6 @@
     <!-- Capa de Petroglifos Responsive Reactivos al Scroll y Ratón -->
     <div id="petroglyph-bg-layer" aria-hidden="true"></div>
 
-
     <!-- Top Bar -->
     <nav class="sticky top-0 bg-white/95 backdrop-blur border-b-2 border-gray-200 z-40">
         <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
@@ -353,6 +354,10 @@
                 <span class="text-2xl font-black aribu-red tracking-tight">ARIBU</span>
                 <span id="network-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Offline Ready
+                </span>
+                <span id="sync-status-badge" class="hidden sm:inline-flex text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 items-center gap-1.5">
+                    <i id="sync-status-icon" class="fas fa-cloud-arrow-down text-[10px]"></i>
+                    <span id="sync-status-text">Local</span>
                 </span>
             </div>
             <div class="flex items-center space-x-4 sm:space-x-6 font-bold text-sm sm:text-base">
@@ -378,9 +383,14 @@
                     <h2 class="text-sm font-black uppercase tracking-wider opacity-70">Unidad 1: Wakuaitpa</h2>
                     <p class="text-2xl font-extrabold">Saludos, Cortesía y Cultura</p>
                 </div>
-                <button onclick="switchTab('ong')" class="w-full sm:w-auto justify-center bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase px-4 py-2.5 rounded-xl border border-white/20 transition">
-                    <i class="fas fa-shield-heart mr-1.5"></i> Ir a Modo ONG
-                </button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <button id="force-sync-btn" onclick="syncCorpusFromSupabase(true)" class="w-full sm:w-auto justify-center bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase px-3.5 py-2.5 rounded-xl border border-white/20 transition flex items-center gap-1.5" title="Sincronizar ahora con Supabase">
+                        <i id="force-sync-icon" class="fas fa-rotate"></i> <span>Sync</span>
+                    </button>
+                    <button onclick="switchTab('ong')" class="w-full sm:w-auto justify-center bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase px-4 py-2.5 rounded-xl border border-white/20 transition flex items-center">
+                        <i class="fas fa-shield-heart mr-1.5"></i> Ir a Modo ONG
+                    </button>
+                </div>
             </div>
 
             <div id="levels-container" class="flex flex-col items-center space-y-12 pb-6"></div>
@@ -549,7 +559,7 @@
         /* =========================================================
            CORPUS EMBEBIDO (Listo para extraer a corpus-demo.json)
            ========================================================= */
-        const CORPUS = {
+        const DEFAULT_CORPUS = {
             lessons: [
                 {
                     id: 0,
@@ -779,6 +789,324 @@
         };
 
         /* =========================================================
+           CONFIGURACIÓN SUPABASE + CACHÉ LOCAL DINÁMICA
+           ========================================================= */
+        const SUPABASE_CONFIG = {
+            url: (window.__ARIBU_ENV__ && window.__ARIBU_ENV__.NEXT_PUBLIC_SUPABASE_URL) ||
+                 'https://mdnrlntsvjftjlyxttgd.supabase.co',
+            anonKey: (window.__ARIBU_ENV__ && window.__ARIBU_ENV__.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
+                     ''
+        };
+
+        const CACHE_KEYS = {
+            CORPUS: 'aribu_corpus_dynamic_v1',
+            CORPUS_FINGERPRINT: 'aribu_corpus_fingerprint_v1',
+            LAST_SYNC: 'aribu_last_sync_at_v1'
+        };
+
+        let supabaseClient = null;
+        if (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
+            supabaseClient = window.supabase.createClient(
+                SUPABASE_CONFIG.url,
+                SUPABASE_CONFIG.anonKey,
+                { auth: { persistSession: true, autoRefreshToken: true } }
+            );
+        }
+
+        function cloneDefaultCorpus() {
+            return JSON.parse(JSON.stringify(DEFAULT_CORPUS));
+        }
+
+        function loadCachedCorpus() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEYS.CORPUS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.lessons) && parsed.lessons.length > 0) {
+                        return {
+                            ...cloneDefaultCorpus(),
+                            ...parsed,
+                            lessons: parsed.lessons,
+                            stories: Array.isArray(parsed.stories) && parsed.stories.length ? parsed.stories : DEFAULT_CORPUS.stories,
+                            callTurns: Array.isArray(parsed.callTurns) && parsed.callTurns.length ? parsed.callTurns : DEFAULT_CORPUS.callTurns,
+                            ongCards: Array.isArray(parsed.ongCards) && parsed.ongCards.length ? parsed.ongCards : DEFAULT_CORPUS.ongCards
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('[ARIBU] Error leyendo caché local:', e);
+            }
+            return cloneDefaultCorpus();
+        }
+
+        let CORPUS = loadCachedCorpus();
+
+        function computeCorpusFingerprint(corpusObj) {
+            try {
+                return JSON.stringify({
+                    lessons: corpusObj.lessons,
+                    stories: corpusObj.stories,
+                    callTurns: corpusObj.callTurns,
+                    ongCards: corpusObj.ongCards
+                });
+            } catch {
+                return '';
+            }
+        }
+
+        function saveCorpusToCache(corpusObj) {
+            try {
+                const fp = computeCorpusFingerprint(corpusObj);
+                localStorage.setItem(CACHE_KEYS.CORPUS, JSON.stringify(corpusObj));
+                localStorage.setItem(CACHE_KEYS.CORPUS_FINGERPRINT, fp);
+                localStorage.setItem(CACHE_KEYS.LAST_SYNC, new Date().toISOString());
+            } catch (e) {
+                console.warn('[ARIBU] No se pudo escribir caché local:', e);
+            }
+        }
+
+        function setSyncBadge(mode, label) {
+            const badge = document.getElementById('sync-status-badge');
+            const icon = document.getElementById('sync-status-icon');
+            const text = document.getElementById('sync-status-text');
+            if (!badge || !icon || !text) return;
+
+            text.innerText = label;
+            if (mode === 'syncing') {
+                badge.className = "inline-flex text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 items-center gap-1.5";
+                icon.className = "fas fa-rotate fa-spin text-[10px]";
+            } else if (mode === 'live') {
+                badge.className = "inline-flex text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 items-center gap-1.5";
+                icon.className = "fas fa-bolt text-[10px]";
+            } else {
+                badge.className = "inline-flex text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 items-center gap-1.5";
+                icon.className = "fas fa-database text-[10px]";
+            }
+        }
+
+        function pickIconForModule(slug, index) {
+            const map = {
+                'saludos-y-encuentro': 'fa-hands-clapping',
+                'familia-y-clan': 'fa-users',
+                'la-tierra': 'fa-mountain-sun',
+                'tejidos': 'fa-mitten',
+                'sabiduria-ancestral': 'fa-scroll'
+            };
+            if (slug && map[slug]) return map[slug];
+            const fallbackIcons = ['fa-hands-clapping', 'fa-users', 'fa-mountain-sun', 'fa-mitten', 'fa-scroll', 'fa-compass'];
+            return fallbackIcons[index % fallbackIcons.length];
+        }
+
+        function buildCorpusFromSupabaseRows(languages, modules, studyItems, existingCorpus) {
+            const base = existingCorpus || cloneDefaultCorpus();
+            if (!Array.isArray(modules) || modules.length === 0) {
+                return null;
+            }
+
+            const langById = new Map((languages || []).map(l => [l.id, l]));
+            const gucLang = (languages || []).find(l => l.code === 'guc') || (languages || [])[0];
+
+            const filteredModules = gucLang
+                ? modules.filter(m => m.language_id === gucLang.id)
+                : modules;
+
+            const sortedModules = [...filteredModules].sort(
+                (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+            );
+
+            const itemsByModule = new Map();
+            (studyItems || []).forEach(item => {
+                if (!itemsByModule.has(item.module_id)) {
+                    itemsByModule.set(item.module_id, []);
+                }
+                itemsByModule.get(item.module_id).push(item);
+            });
+
+            const dynamicLessons = sortedModules.map((mod, idx) => {
+                const modItems = (itemsByModule.get(mod.id) || []).sort(
+                    (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+                );
+
+                const exercises = modItems.length > 0
+                    ? modItems.map((it, itemIdx) => {
+                        const distractors = modItems
+                            .filter((_, dIdx) => dIdx !== itemIdx)
+                            .map(d => d.translation_text);
+                        const options = Array.from(
+                            new Set([
+                                it.translation_text,
+                                ...distractors.slice(0, 2),
+                                ...(distractors.length < 2 ? ['Saludo comunitario', 'Expresión cultural'] : [])
+                            ])
+                        ).slice(0, 3);
+
+                        const correctPos = itemIdx % options.length;
+                        if (correctPos !== 0) {
+                            const temp = options[0];
+                            options[0] = options[correctPos];
+                            options[correctPos] = temp;
+                        }
+
+                        return {
+                            type: "select",
+                            question: `¿Qué significa "${it.source_text}"${it.phonetic_text ? ` (${it.phonetic_text})` : ''} en Wayuunaiki?`,
+                            options,
+                            answer: correctPos,
+                            retrotraduccion: it.translation_text,
+                            nota_cultural: it.cultural_note || `Módulo: ${mod.title}`
+                        };
+                    })
+                    : [
+                        {
+                            type: "select",
+                            question: `Módulo "${mod.title}" sincronizado desde Supabase. Selecciona la opción correcta para continuar:`,
+                            options: ["Continuar módulo", "Repasar saludo", "Explorar cultura"],
+                            answer: 0,
+                            retrotraduccion: mod.title,
+                            nota_cultural: langById.get(mod.language_id)?.region_note || "Sincronizado con el catálogo central de ARIBU."
+                        }
+                    ];
+
+                return {
+                    id: idx,
+                    dbId: mod.id,
+                    slug: mod.slug,
+                    title: mod.title,
+                    icon: pickIconForModule(mod.slug, idx),
+                    exercises
+                };
+            });
+
+            return {
+                ...base,
+                lessons: dynamicLessons
+            };
+        }
+
+        function refreshActiveViewWithCorpus(hasChanged) {
+            const lessonVisible = !document.getElementById('lesson-view').classList.contains('hidden');
+            if (lessonVisible && activeLesson) {
+                const updatedMatch =
+                    (activeLesson.dbId && CORPUS.lessons.find(l => l.dbId === activeLesson.dbId)) ||
+                    (activeLesson.slug && CORPUS.lessons.find(l => l.slug === activeLesson.slug)) ||
+                    CORPUS.lessons[activeLesson.id];
+
+                if (updatedMatch && hasChanged) {
+                    activeLesson = { ...updatedMatch, id: activeLesson.id };
+                    if (currentExerciseIndex >= activeLesson.exercises.length) {
+                        currentExerciseIndex = 0;
+                    }
+                    renderExercise();
+                }
+                return;
+            }
+
+            const pathVisible = !document.getElementById('path-view').classList.contains('hidden');
+            if (pathVisible && hasChanged) {
+                initPath();
+            }
+
+            const storiesVisible = !document.getElementById('stories-view').classList.contains('hidden');
+            if (storiesVisible && hasChanged) {
+                if (state.activeStoryId) openStory(state.activeStoryId);
+                else renderStoriesList();
+            }
+
+            const ongVisible = !document.getElementById('ong-view').classList.contains('hidden');
+            if (ongVisible && hasChanged) {
+                renderOngCategories();
+                renderOngCards();
+            }
+        }
+
+        let isSyncInFlight = false;
+
+        async function syncCorpusFromSupabase(forceVisual = false) {
+            if (isSyncInFlight) return;
+            if (!supabaseClient || !navigator.onLine) {
+                setSyncBadge('local', navigator.onLine ? 'Sin clave anon' : 'Offline');
+                return;
+            }
+
+            isSyncInFlight = true;
+            const syncBtnIcon = document.getElementById('force-sync-icon');
+            if (syncBtnIcon) syncBtnIcon.classList.add('fa-spin');
+            if (forceVisual) setSyncBadge('syncing', 'Sincronizando...');
+
+            try {
+                const [langRes, modRes, itemRes] = await Promise.all([
+                    supabaseClient.from('languages').select('*'),
+                    supabaseClient.from('modules').select('*'),
+                    supabaseClient.from('study_items').select('*')
+                ]);
+
+                if (langRes.error) throw langRes.error;
+                if (modRes.error) throw modRes.error;
+                if (itemRes.error) throw itemRes.error;
+
+                const nextCorpus = buildCorpusFromSupabaseRows(
+                    langRes.data || [],
+                    modRes.data || [],
+                    itemRes.data || [],
+                    CORPUS
+                );
+
+                if (nextCorpus) {
+                    const prevFp = localStorage.getItem(CACHE_KEYS.CORPUS_FINGERPRINT) || computeCorpusFingerprint(CORPUS);
+                    const nextFp = computeCorpusFingerprint(nextCorpus);
+                    const hasChanged = nextFp !== prevFp;
+
+                    CORPUS = nextCorpus;
+                    saveCorpusToCache(CORPUS);
+                    refreshActiveViewWithCorpus(hasChanged);
+                }
+
+                setSyncBadge('live', 'Sincronizado');
+            } catch (err) {
+                console.warn('[ARIBU] Sincronización con Supabase omitida/fallida, usando caché:', err);
+                setSyncBadge('local', 'Caché local');
+            } finally {
+                isSyncInFlight = false;
+                if (syncBtnIcon) syncBtnIcon.classList.remove('fa-spin');
+            }
+        }
+
+        function setupAutomaticUpdates() {
+            syncCorpusFromSupabase(false);
+
+            if (supabaseClient) {
+                try {
+                    supabaseClient
+                        .channel('aribu-auto-catalog')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'languages' }, () => syncCorpusFromSupabase(true))
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'modules' }, () => syncCorpusFromSupabase(true))
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'study_items' }, () => syncCorpusFromSupabase(true))
+                        .subscribe();
+                } catch (e) {
+                    console.warn('[ARIBU] Realtime no disponible:', e);
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    syncCorpusFromSupabase(false);
+                }
+            });
+            window.addEventListener('focus', () => {
+                syncCorpusFromSupabase(false);
+            });
+            window.addEventListener('online', () => {
+                syncCorpusFromSupabase(true);
+            });
+
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && navigator.onLine) {
+                    syncCorpusFromSupabase(false);
+                }
+            }, 20000);
+        }
+
+        /* =========================================================
            ESTADO GLOBAL PERSISTENTE (localStorage)
            ========================================================= */
         const state = {
@@ -831,7 +1159,10 @@
                 btn.classList.toggle('active', btn.dataset.tab === tabName);
             });
 
-            if (tabName === 'path') initPath();
+            if (tabName === 'path') {
+                initPath();
+                syncCorpusFromSupabase(false);
+            }
             if (tabName === 'stories') renderStoriesList();
             if (tabName === 'ong') { renderOngCategories(); renderOngCards(); }
             if (tabName !== 'call') endVoiceCall();
@@ -923,7 +1254,6 @@
                 const rootX = w / 2;
                 const rootTopY = Math.max(6, pts[0].y - 56);
 
-                // Construir sendero descendente continuo (copa/inicio -> nodos -> tutora)
                 const allChain = [{ x: rootX, y: rootTopY, active: true }];
                 for (let i = 0; i < pts.length; i++) {
                     allChain.push({ x: pts[i].x, y: pts[i].y, active: pts[i].unlocked || pts[i].completed });
@@ -938,7 +1268,6 @@
                     });
                 }
 
-                // Detalles de ramas descendentes del árbol y hojas/brotes en reposo
                 for (let i = 0; i < pts.length - 1; i++) {
                     const a = pts[i];
                     const b = pts[i + 1];
@@ -964,7 +1293,6 @@
                     svgMarkup += `<polygon class="${a.completed ? 'rock-leaf-active' : 'rock-leaf-base'}" style="animation-delay:${(i * 0.35 + 0.18).toFixed(2)}s" points="${oppX},${oppY} ${oppX + oppDir * 9},${oppY + 4} ${oppX + oppDir * 4},${oppY - 6}" />`;
                 }
 
-                // Sendero serpentino con borde/sombra inferior, vía principal y línea central discontinua
                 for (let i = 0; i < allChain.length - 1; i++) {
                     const p1 = allChain[i];
                     const p2 = allChain[i + 1];
@@ -972,12 +1300,9 @@
                     const ctrlX = (p1.x + p2.x) / 2 + (i % 2 === 0 ? -42 : 42);
                     const segD = `M ${p1.x} ${p1.y} Q ${ctrlX} ${midY} ${p2.x} ${p2.y}`;
 
-                    // Borde inferior / volumen del sendero (estilo referencia)
                     svgMarkup += `<path fill="none" stroke="#d6d3d1" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" d="${segD}" transform="translate(0, 3)" />`;
-                    // Vía base o activa (rojo Wayuu #b91c1c cuando está desbloqueada/completada)
                     const trackColor = p2.active ? "#b91c1c" : "#292524";
                     svgMarkup += `<path fill="none" stroke="${trackColor}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="${segD}" />`;
-                    // Línea central discontinua
                     svgMarkup += `<path fill="none" stroke="#fafaf9" stroke-width="2.4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round" d="${segD}" />`;
                 }
 
@@ -1048,7 +1373,7 @@
                         ${ex.sentenceBefore}<span id="blank-slot" class="inline-block min-w-[70px] border-b-4 border-red-700 text-red-700 text-center px-2">____</span>${ex.sentenceAfter}
                     </div>
                     <div class="flex flex-wrap gap-3">
-                        ${ex.options.map((opt, i) => `<button onclick="selectBlank('${opt.replace(/'/g, "\\'")}', ${i})" id="opt-${i}" class="option-card exercise-card px-6 py-3 rounded-2xl font-extrabold text-lg">${opt}</button>`).join('')}
+                        ${ex.options.map((opt, i) => `<button onclick="selectBlank('${opt.replace(/'/g, "\'")}', ${i})" id="opt-${i}" class="option-card exercise-card px-6 py-3 rounded-2xl font-extrabold text-lg">${opt}</button>`).join('')}
                     </div>`;
             } else if (ex.type === 'translate') {
                 html += `
@@ -1290,6 +1615,10 @@
         function openStory(id) {
             state.activeStoryId = id;
             const s = CORPUS.stories.find(x => x.id === id);
+            if (!s) {
+                renderStoriesList();
+                return;
+            }
             document.getElementById('stories-list').classList.add('hidden');
             const reader = document.getElementById('story-reader');
             reader.classList.remove('hidden');
@@ -1311,7 +1640,7 @@
                 if (state.ongStoryMode) {
                     return `
                         <div class="bg-stone-800 text-white rounded-2xl p-5 space-y-3 border-b-4 border-stone-900">
-                            <div class="flex justify-between items-center">${badge}<button onclick="openFullscreenCard('${seg.wayuunaiki.replace(/'/g, "\\'")}', '${orig.replace(/'/g, "\\'")}', '${seg.nota.replace(/'/g, "\\'")}')" class="text-xs font-bold text-amber-400 hover:underline"><i class="fas fa-expand mr-1"></i>Ampliar</button></div>
+                            <div class="flex justify-between items-center">${badge}<button onclick="openFullscreenCard('${seg.wayuunaiki.replace(/'/g, "\'")}', '${orig.replace(/'/g, "\'")}', '${seg.nota.replace(/'/g, "\'")}')" class="text-xs font-bold text-amber-400 hover:underline"><i class="fas fa-expand mr-1"></i>Ampliar</button></div>
                             <p class="text-2xl font-black text-white">${seg.wayuunaiki}</p>
                             <p class="text-sm font-bold text-stone-300">${orig}</p>
                             <p class="text-xs text-amber-200 bg-white/10 rounded-xl p-2.5"><i class="fas fa-info-circle mr-1"></i> ${seg.nota}</p>
@@ -1379,7 +1708,7 @@
                 return;
             }
             opts.innerHTML = turn.options.map(o => `
-                <button onclick="pickCallOption(${o.next}, '${o.feedback.replace(/'/g, "\\'")}')" class="w-full text-left bg-stone-50 hover:bg-red-50 border-2 border-stone-200 hover:border-red-300 rounded-2xl px-4 py-3 font-bold text-sm text-stone-800 transition">
+                <button onclick="pickCallOption(${o.next}, '${o.feedback.replace(/'/g, "\'")}')" class="w-full text-left bg-stone-50 hover:bg-red-50 border-2 border-stone-200 hover:border-red-300 rounded-2xl px-4 py-3 font-bold text-sm text-stone-800 transition">
                     <i class="fas fa-microphone mr-2 text-red-600"></i> ${o.label}
                 </button>
             `).join('');
@@ -1434,7 +1763,7 @@
                     <div class="space-y-1.5">
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] font-black uppercase bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">${c.cat}</span>
-                            <button onclick="openFullscreenCard('${c.wayuu.replace(/'/g, "\\'")}', '${c.es.replace(/'/g, "\\'")}', '${c.nota.replace(/'/g, "\\'")}')" class="text-xs font-black text-red-700 hover:underline">
+                            <button onclick="openFullscreenCard('${c.wayuu.replace(/'/g, "\'")}', '${c.es.replace(/'/g, "\'")}', '${c.nota.replace(/'/g, "\'")}')" class="text-xs font-black text-red-700 hover:underline">
                                 <i class="fas fa-expand mr-1"></i> Pantalla
                             </button>
                         </div>
@@ -1461,26 +1790,20 @@
         }
 
         /* =========================================================
-           INICIALIZACIÓN
-           ========================================================= */
-                /* =========================================================
            PETROGLIFOS RESPONSIVE DE FONDO (SCROLL MORPH + RATÓN)
            ========================================================= */
         (function initPetroglyphs() {
             const layer = document.getElementById('petroglyph-bg-layer');
             if (!layer) return;
 
-            const GLYPH_COUNT = 6;
             const glyphs = [];
 
-            // Morfología de cada glifo interpolada según el progreso de scroll (t in [0, 1])
             function buildGlyphPaths(typeIdx, t, energy) {
                 const warp = Math.sin(t * Math.PI * 2 + typeIdx) * 10 + energy * 7;
                 const spread = 8 + t * 14 + energy * 5;
                 const curl = 4 + Math.cos(t * Math.PI * 2 - typeIdx * 0.7) * 6;
 
                 if (typeIdx % 3 === 0) {
-                    // Glifo espiral / sol rupestre que muta entre espiral abierta y meandro escalonado
                     const outerR = 34 - t * 6 + energy * 3;
                     const innerR = 11 + t * 7;
                     const cx = 50 + warp * 0.35;
@@ -1489,7 +1812,6 @@
                     const raysD = `M ${50 - spread} 14 L 50 ${6 + t * 5} L ${50 + spread} 14 M 14 ${50 - spread} L ${6 + t * 5} 50 L 14 ${50 + spread} M 86 ${50 - spread} L ${94 - t * 5} 50 L 86 ${50 + spread}`;
                     return { primary: spiralD, secondary: raysD, cx, cy, r: 10 + t * 6 };
                 } else if (typeIdx % 3 === 1) {
-                    // Glifo antropomorfo / máscara rupestre con ojos espiralados que cambian de apertura y trazo
                     const browY = 30 + (t - 0.5) * 12;
                     const jawY = 74 + Math.sin(t * Math.PI) * 10;
                     const cheekX = 24 - t * 5;
@@ -1497,7 +1819,6 @@
                     const eyesMouthD = `M 32 ${browY} Q 38 ${browY - 6 - t * 5} 44 ${browY} M 56 ${browY} Q 62 ${browY - 6 - t * 5} 68 ${browY} M 36 ${62 + t * 6} Q 50 ${72 - t * 8 + warp * 0.3} 64 ${62 + t * 6}`;
                     return { primary: maskD, secondary: eyesMouthD, cx: 50, cy: 46, r: 5 + t * 4 };
                 } else {
-                    // Glifo zig-zag / corriente de agua y greca escalonada que cambia de amplitud
                     const amp = 12 + t * 14 + energy * 4;
                     const waveD = `M 12 ${34 - warp * 0.3} L 32 ${34 - amp} L 52 ${34 + amp * 0.6} L 72 ${34 - amp * 0.8} L 88 ${34 + warp * 0.3}`;
                     const grecaD = `M 18 ${62 + warp * 0.25} H 42 V ${48 - t * 6} H 64 V ${74 + t * 5} H 82`;
@@ -1505,7 +1826,6 @@
                 }
             }
 
-            // Posiciones base responsive (%) para distribuir los petroglifos sin tapar el contenido
             const slots = [
                 { x: 8,  y: 16, speed: 0.22, rotBase: -12 },
                 { x: 84, y: 22, speed: -0.28, rotBase: 14 },
@@ -1568,7 +1888,6 @@
                 });
             }, { passive: true });
 
-            // Reacción continua al movimiento del ratón / puntero
             window.addEventListener('pointermove', (e) => {
                 const now = performance.now();
                 const dt = Math.max(16, now - lastPointerTime);
@@ -1598,7 +1917,6 @@
                 });
             }, { passive: true });
 
-            // Reacción en cada clic / interacción sobre la interfaz
             window.addEventListener('pointerdown', (e) => {
                 const clickX = e.clientX / Math.max(1, window.innerWidth);
                 const clickY = e.clientY / Math.max(1, window.innerHeight);
@@ -1664,6 +1982,7 @@
         updateNetworkBadge();
         syncHeaderStats();
         initPath();
+        setupAutomaticUpdates();
     </script>
 </body>
 </html>
