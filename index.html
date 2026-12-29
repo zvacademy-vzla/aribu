@@ -1,23 +1,23 @@
-<html lang="es"><head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aribu - Aprende Wayuunaiki</title>
+    <title>Aribu - Plataforma Integral Wayuunaiki</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#000000" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
         body {
             font-family: 'Nunito', sans-serif;
-            background-color: #fff;
+            background-color: #fafaf9;
             color: #4b4b4b;
+            padding-bottom: 84px;
         }
 
         .aribu-red { color: #b91c1c; }
-        .aribu-orange { color: #f97316; }
-        .aribu-earth { color: #78350f; }
+        .bg-aribu-red { background-color: #b91c1c; }
 
         .btn-primary {
             background-color: #b91c1c;
@@ -29,6 +29,31 @@
             transform: translateY(4px);
         }
 
+        .btn-secondary {
+            background-color: #ffffff;
+            border: 2px solid #e5e5e5;
+            border-bottom: 4px solid #d6d3d1;
+            transition: all 0.1s;
+        }
+        .btn-secondary:active {
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+        }
+
+        .rock-path-stage {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .rock-path-node-wrap {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
         .lesson-node {
             width: 80px;
             height: 70px;
@@ -41,13 +66,11 @@
             transition: transform 0.2s;
             box-shadow: 0 4px 0 rgba(0,0,0,0.1);
         }
-        .lesson-node:hover:not(.locked) {
-            transform: scale(1.1);
-        }
+        .lesson-node:hover:not(.locked) { transform: scale(1.08); }
         .lesson-node.locked {
             background-color: #e5e5e5 !important;
-            color: #afafaf !important;
-            border-bottom: 4px solid #afafaf;
+            color: #a8a29e !important;
+            border-bottom: 4px solid #a8a29e;
             cursor: not-allowed;
         }
         .lesson-node.completed {
@@ -64,7 +87,7 @@
         .progress-bar {
             height: 16px;
             background-color: #e5e5e5;
-            border-radius: 8px;
+            border-radius: 9999px;
             overflow: hidden;
         }
         .progress-fill {
@@ -73,535 +96,109 @@
             transition: width 0.3s ease;
         }
 
-        .exercise-card {
-            border: 2px solid #e5e5e5;
-            border-bottom: 4px solid #e5e5e5;
-            cursor: pointer;
-            background: white;
+        /* Arte rupestre - Arbol ramificado de progreso y animaciones en reposo */
+        @keyframes rockBreathe {
+            0%, 100% {
+                transform: translateY(0px) scaleY(1);
+            }
+            50% {
+                transform: translateY(-1.6px) scaleY(1.025);
+            }
         }
-        .exercise-card:hover {
-            background-color: #f9fafb;
+        @keyframes rockPulseGlow {
+            0%, 100% {
+                opacity: 0.92;
+            }
+            50% {
+                opacity: 1;
+            }
         }
-        .exercise-card.selected {
-            background-color: #fef2f2;
-            border-color: #f87171;
-            color: #b91c1c;
+        @keyframes leafFlutter {
+            0%, 100% {
+                transform: rotate(0deg) scale(1);
+            }
+            35% {
+                transform: rotate(4.5deg) scale(1.05);
+            }
+            70% {
+                transform: rotate(-3.5deg) scale(0.98);
+            }
+        }
+        @keyframes activeLeafSway {
+            0%, 100% {
+                transform: rotate(0deg) scale(1.16);
+            }
+            40% {
+                transform: rotate(6deg) scale(1.24);
+            }
+            75% {
+                transform: rotate(-4deg) scale(1.14);
+            }
         }
 
-        .owl-bubble {
+        .rock-tree-wrap {
             position: relative;
-            background: #ffffff;
-            border: 2px solid #e5e5e5;
-            border-radius: 15px;
-            padding: 15px;
-        }
-        .owl-bubble::after {
-            content: '';
-            position: absolute;
-            left: -10px;
-            top: 20px;
-            border-width: 10px 10px 10px 0;
-            border-style: solid;
-            border-color: transparent #e5e5e5 transparent transparent;
-        }
-
-        .wayuu-pattern {
-            background-image: radial-gradient(#b91c1c 0.5px, transparent 0.5px), radial-gradient(#b91c1c 0.5px, #fff 0.5px);
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
-            opacity: 0.05;
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: -1;
-        }
-    </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.top-0{top:0px}.-bottom-10{bottom:-2.5rem}.z-50{z-index:50}.z-\[100\]{z-index:100}.mx-auto{margin-left:auto;margin-right:auto}.mb-12{margin-bottom:3rem}.mb-8{margin-bottom:2rem}.ml-auto{margin-left:auto}.mr-2{margin-right:0.5rem}.mt-16{margin-top:4rem}.flex{display:flex}.hidden{display:none}.h-16{height:4rem}.h-20{height:5rem}.min-h-screen{min-height:100vh}.w-full{width:100%}.w-20{width:5rem}.w-40{width:10rem}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-grow{flex-grow:1}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-8 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(2rem * var(--tw-space-x-reverse));margin-left:calc(2rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-12 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(3rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(3rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.rounded-2xl{border-radius:1rem}.rounded-xl{border-radius:0.75rem}.rounded-full{border-radius:9999px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-stone-900{--tw-border-opacity:1;border-color:rgb(28 25 23 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-red-700{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.bg-opacity-40{--tw-bg-opacity:0.4}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-12{padding-left:3rem;padding-right:3rem}.px-4{padding-left:1rem;padding-right:1rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-20{padding-bottom:5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:text-gray-600:hover{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}@media (min-width: 768px){.md\:w-auto{width:auto}.md\:items-center{align-items:center}}</style></head>
-<body class="bg-stone-50 min-h-screen">
-    <div class="wayuu-pattern"></div>
-
-    <!-- Top Bar -->
-    <nav class="sticky top-0 bg-white border-b-2 border-gray-200 z-50">
-        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-8">
-                <span class="text-2xl font-black aribu-red tracking-tight">ARIBU</span>
-            </div>
-            <div class="flex items-center space-x-6 font-bold">
-                <div class="flex items-center text-orange-600">
-                    <i class="fas fa-fire mr-2"></i> <span id="streak-val">1</span>
-                </div>
-                <div class="flex items-center text-red-600">
-                    <i class="fas fa-heart mr-2"></i> <span id="health-val">5</span>
-                </div>
-                <div class="flex items-center text-amber-500">
-                    <i class="fas fa-sun mr-2"></i> <span id="gems-val">50</span>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <main class="max-w-4xl mx-auto p-4 flex flex-col items-center">
-        
-        <!-- App Views -->
-        <div id="path-view" class="w-full py-8 space-y-12">
-            <!-- Header Unit -->
-            <div class="w-full bg-stone-800 rounded-xl p-6 text-white mb-8 shadow-lg border-b-4 border-stone-900">
-                <h2 class="text-xl font-black uppercase opacity-70">Unidad 1: Wakuaitpa</h2>
-                <p class="text-2xl font-bold">Saludos y Cortesía</p>
-            </div>
-
-            <!-- The Path -->
-            <div id="levels-container" class="flex flex-col items-center space-y-12"><div class="lesson-node current" style="margin-left: 0px;"><i class="fas fa-hands-clapping text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Anasüatpa</div></div><div class="lesson-node locked" style="margin-left: 49.8747px;"><i class="fas fa-users text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Familia y Clan</div></div><div class="lesson-node locked" style="margin-left: 7.056px;"><i class="fas fa-mountain-sun text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">La Tierra (Mma)</div></div><div class="lesson-node locked" style="margin-left: -48.8765px;"><i class="fas fa-mitten text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Tejidos (Kanasü)</div></div><div class="lesson-node locked" style="margin-left: -13.9708px;"><i class="fas fa-scroll text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Sabiduría Ancestral</div></div><div class="flex items-center space-x-4 max-w-sm mt-16 pb-20">
-                <div class="w-20 h-20 bg-red-700 rounded-full flex items-center justify-center text-white text-3xl shadow-xl">
-                    <i class="fas fa-dove"></i>
-                </div>
-                <div class="owl-bubble font-bold italic shadow-sm border-stone-200">
-                    "¡Jamaya! Aprender Wayuunaiki mantiene viva la cultura de nuestros ancestros."
-                </div>
-            </div></div>
-        </div>
-
-        <!-- Lesson View (Hidden by default) -->
-        <div id="lesson-view" class="hidden w-full max-w-2xl py-8">
-            <div class="flex items-center space-x-4 mb-12">
-                <button onclick="exitLesson()" class="text-gray-400 hover:text-gray-600 text-2xl">
-                    <i class="fas fa-times"></i>
-                </button>
-                <div class="progress-bar flex-grow">
-                    <div id="lesson-progress" class="progress-fill" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <div id="exercise-content" class="space-y-8">
-                <!-- Exercise content injected here -->
-            </div>
-
-            <!-- Footer for Check -->
-            <div class="fixed bottom-0 left-0 w-full bg-white border-t-2 border-gray-200 p-6 z-50">
-                <div class="max-w-2xl mx-auto flex justify-between items-center">
-                    <div id="feedback-message" class="hidden font-bold text-xl"></div>
-                    <button id="check-btn" onclick="checkAnswer()" class="btn-primary text-white font-black px-12 py-3 rounded-xl uppercase tracking-wider w-full md:w-auto ml-auto">
-                        Comprobar
-                    </button>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Success/Failure Modals -->
-    <div id="result-overlay" class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-4 bg-black bg-opacity-40">
-        <div id="result-card" class="w-full max-w-lg bg-white rounded-2xl p-8 transform transition-transform translate-y-full">
-            <div id="result-content" class="text-center"></div>
-        </div>
-    </div>
-
-    <script>
-        // Game State
-        const state = {
-            completedLessons: JSON.parse(localStorage.getItem('aribu_progress')) || [0],
-            streak: 1,
-            health: 5,
-            view: 'path'
-        };
-
-        const lessons = [
-            {
-                id: 0,
-                title: "Anasüatpa",
-                icon: "fa-hands-clapping",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cómo se dice 'Hola' (¿Cómo estás?) en Wayuunaiki?",
-                        options: ["Antusu", "Jamaya", "Watutta"],
-                        answer: 1
-                    },
-                    {
-                        type: "translate",
-                        question: "Traduce esta frase:",
-                        phrase: "Bienvenido amigo",
-                        words: ["Antusu", "püchi", "tapañü", "anayaa", "kami", "maalia"],
-                        answer: "Antusu tapañü"
-                    }
-                ]
-            },
-            {
-                id: 1,
-                title: "Familia y Clan",
-                icon: "fa-users",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Qué significa la palabra 'Wayuu'?",
-                        options: ["Gente / Persona", "Desierto", "Tejedor"],
-                        answer: 0
-                    },
-                    {
-                        type: "select",
-                        question: "¿Cómo se dice 'Madre'?",
-                        options: ["Ma'a", "Iira", "Ei"],
-                        answer: 2
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "La Tierra (Mma)",
-                icon: "fa-mountain-sun",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cómo se le llama a la Madre Tierra en la cosmogonía Wayuu?",
-                        options: ["Mma", "Juya", "Püloi"],
-                        answer: 0
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "Tejidos (Kanasü)",
-                icon: "fa-mitten",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cuál es el nombre de los diseños geométricos en las mochilas?",
-                        options: ["Susu", "Kanasü", "Wuarat"],
-                        answer: 1
-                    }
-                ]
-            },
-            {
-                id: 4,
-                title: "Sabiduría Ancestral",
-                icon: "fa-scroll",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Quién es el mediador encargado de resolver conflictos en la comunidad?",
-                        options: ["Pütchipü'ü", "Outsu", "Alaula"],
-                        answer: 0
-                    }
-                ]
-            }
-        ];
-
-        let activeLesson = null;
-        let currentExerciseIndex = 0;
-        let selectedOption = null;
-        let selectedWords = [];
-
-        function initPath() {
-            const container = document.getElementById('levels-container');
-            container.innerHTML = '';
-            
-            lessons.forEach((lesson, index) => {
-                const isCompleted = state.completedLessons.includes(index + 1);
-                const isUnlocked = state.completedLessons.includes(index);
-                const isCurrent = isUnlocked && !isCompleted;
-
-                const node = document.createElement('div');
-                node.className = `lesson-node ${!isUnlocked ? 'locked' : (isCompleted ? 'completed' : 'current')}`;
-                node.innerHTML = `<i class="fas ${lesson.icon} text-2xl"></i>`;
-                
-                const offset = Math.sin(index * 1.5) * 50;
-                node.style.marginLeft = `${offset}px`;
-
-                if (isUnlocked) {
-                    node.onclick = () => startLesson(index);
-                }
-
-                const label = document.createElement('div');
-                label.className = "absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600";
-                label.innerText = lesson.title;
-                node.appendChild(label);
-
-                container.appendChild(node);
-            });
-
-            // Motivation
-            const duoBox = document.createElement('div');
-            duoBox.className = "flex items-center space-x-4 max-w-sm mt-16 pb-20";
-            duoBox.innerHTML = `
-                <div class="w-20 h-20 bg-red-700 rounded-full flex items-center justify-center text-white text-3xl shadow-xl">
-                    <i class="fas fa-dove"></i>
-                </div>
-                <div class="owl-bubble font-bold italic shadow-sm border-stone-200">
-                    "¡Jamaya! Aprender Wayuunaiki mantiene viva la cultura de nuestros ancestros."
-                </div>
-            `;
-            container.appendChild(duoBox);
-        }
-
-        function startLesson(index) {
-            activeLesson = lessons[index];
-            currentExerciseIndex = 0;
-            state.view = 'lesson';
-            document.getElementById('path-view').classList.add('hidden');
-            document.getElementById('lesson-view').classList.remove('hidden');
-            renderExercise();
-        }
-
-        function exitLesson() {
-            state.view = 'path';
-            document.getElementById('path-view').classList.remove('hidden');
-            document.getElementById('lesson-view').classList.add('hidden');
-            initPath();
-        }
-
-        function renderExercise() {
-            const ex = activeLesson.exercises[currentExerciseIndex];
-            const content = document.getElementById('exercise-content');
-            const progress = ((currentExerciseIndex) / activeLesson.exercises.length) * 100;
-            document.getElementById('lesson-progress').style.width = `${progress}%`;
-            
-            selectedOption = null;
-            selectedWords = [];
-            
-            let html = `<h2 class="text-3xl font-black mb-8 text-stone-800">${ex.question}</h2>`;
-
-            if (ex.type === 'select') {
-                html += `<div class="grid gap-4">`;
-                ex.options.forEach((opt, i) => {
-                    html += `
-                        <div onclick="selectOption(${i})" id="opt-${i}" class="exercise-card p-5 rounded-2xl font-bold text-xl flex items-center shadow-sm">
-                            <span class="w-10 h-10 border-2 rounded-xl flex items-center justify-center mr-4 text-sm bg-stone-50">${i + 1}</span>
-                            ${opt}
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-            } else if (ex.type === 'translate') {
-                html += `
-                    <div class="mb-8 p-8 bg-stone-100 border-2 border-stone-200 rounded-3xl italic text-2xl text-stone-700">
-                        "${ex.phrase}"
-                    </div>
-                    <div id="answer-slots" class="min-h-[70px] border-b-2 border-stone-300 mb-8 flex flex-wrap gap-3 p-2"></div>
-                    <div id="word-bank" class="flex flex-wrap gap-3">
-                        ${ex.words.map((w, i) => `<button onclick="addWord('${w}', ${i})" id="word-${i}" class="exercise-card px-5 py-3 rounded-2xl font-bold text-lg shadow-sm">${w}</button>`).join('')}
-                    </div>
-                `;
-            }
-
-            content.innerHTML = html;
-            document.getElementById('check-btn').innerText = "Comprobar";
-            document.getElementById('check-btn').className = "btn-primary text-white font-black px-12 py-4 rounded-2xl uppercase tracking-wider w-full md:w-auto ml-auto opacity-50";
-        }
-
-        window.selectOption = (i) => {
-            selectedOption = i;
-            document.querySelectorAll('.exercise-card').forEach(el => el.classList.remove('selected'));
-            document.getElementById(`opt-${i}`).classList.add('selected');
-            document.getElementById('check-btn').classList.remove('opacity-50');
-        };
-
-        window.addWord = (word, i) => {
-            const btn = document.getElementById(`word-${i}`);
-            if (btn.classList.contains('invisible')) return;
-            
-            selectedWords.push({word, id: i});
-            btn.classList.add('invisible');
-            renderTranslateSlots();
-            document.getElementById('check-btn').classList.remove('opacity-50');
-        };
-
-        window.removeWord = (indexInSelected) => {
-            const item = selectedWords[indexInSelected];
-            document.getElementById(`word-${item.id}`).classList.remove('invisible');
-            selectedWords.splice(indexInSelected, 1);
-            renderTranslateSlots();
-            if (selectedWords.length === 0) document.getElementById('check-btn').classList.add('opacity-50');
-        };
-
-        function renderTranslateSlots() {
-            const container = document.getElementById('answer-slots');
-            container.innerHTML = selectedWords.map((w, i) => `
-                <button onclick="removeWord(${i})" class="exercise-card px-5 py-3 rounded-2xl font-bold bg-white shadow-sm border-stone-300">${w.word}</button>
-            `).join('');
-        }
-
-        window.checkAnswer = () => {
-            const ex = activeLesson.exercises[currentExerciseIndex];
-            if (selectedOption === null && selectedWords.length === 0) return;
-            
-            let isCorrect = false;
-
-            if (ex.type === 'select') {
-                isCorrect = selectedOption === ex.answer;
-            } else if (ex.type === 'translate') {
-                const userPhrase = selectedWords.map(w => w.word).join(' ');
-                isCorrect = userPhrase === ex.answer;
-            }
-
-            showResult(isCorrect);
-        };
-
-        function showResult(correct) {
-            const overlay = document.getElementById('result-overlay');
-            const card = document.getElementById('result-card');
-            const content = document.getElementById('result-content');
-            
-            overlay.classList.remove('hidden');
-            setTimeout(() => card.classList.remove('translate-y-full'), 10);
-
-            if (correct) {
-                card.className = "w-full max-w-lg bg-green-50 rounded-t-3xl md:rounded-3xl p-8 transform transition-transform";
-                content.innerHTML = `
-                    <div class="flex items-center text-green-700 mb-6">
-                        <i class="fas fa-star text-4xl mr-4 text-amber-500"></i>
-                        <h3 class="text-3xl font-black">¡Anasü! (¡Bien!)</h3>
-                    </div>
-                    <button onclick="nextExercise(true)" class="bg-green-600 border-b-4 border-green-800 w-full py-5 rounded-2xl text-white font-black uppercase text-xl">Continuar</button>
-                `;
-            } else {
-                state.health--;
-                document.getElementById('health-val').innerText = state.health;
-                card.className = "w-full max-w-lg bg-red-50 rounded-t-3xl md:rounded-3xl p-8 transform transition-transform";
-                content.innerHTML = `
-                    <div class="flex items-center text-red-700 mb-6">
-                        <i class="fas fa-circle-exclamation text-4xl mr-4"></i>
-                        <h3 class="text-3xl font-black">Sigue intentando</h3>
-                    </div>
-                    <p class="text-red-600 mb-8 font-bold text-lg">Perdiste un corazón. La perseverancia es ley en la Guajira.</p>
-                    <button onclick="nextExercise(false)" class="bg-red-600 border-b-4 border-red-800 w-full py-5 rounded-2xl text-white font-black uppercase text-xl">Entendido</button>
-                `;
-            }
-        }
-
-        window.nextExercise = (correct) => {
-            const overlay = document.getElementById('result-overlay');
-            const card = document.getElementById('result-card');
-            card.classList.add('translate-y-full');
-            
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                
-                if (correct) {
-                    currentExerciseIndex++;
-                    if (currentExerciseIndex >= activeLesson.exercises.length) {
-                        completeLesson();
-                    } else {
-                        renderExercise();
-                    }
-                } else {
-                    if (state.health <= 0) {
-                        alert("¡Sin vidas! Descansa un poco y vuelve a intentarlo.");
-                        exitLesson();
-                        state.health = 5;
-                        document.getElementById('health-val').innerText = state.health;
-                    } else {
-                        renderExercise();
-                    }
-                }
-            }, 300);
-        }
-
-        function completeLesson() {
-            const nextIdx = activeLesson.id + 1;
-            if (!state.completedLessons.includes(nextIdx)) {
-                state.completedLessons.push(nextIdx);
-                localStorage.setItem('aribu_progress', JSON.stringify(state.completedLessons));
-            }
-            
-            document.getElementById('lesson-progress').style.width = `100%`;
-            
-            const content = document.getElementById('exercise-content');
-            content.innerHTML = `
-                <div class="text-center space-y-8 py-10">
-                    <div class="w-32 h-32 bg-amber-400 rounded-full mx-auto flex items-center justify-center text-white text-6xl shadow-xl border-4 border-white">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <h2 class="text-4xl font-black text-stone-800 uppercase">¡Lección Lograda!</h2>
-                    <p class="text-xl font-bold text-stone-500">Has ganado sabiduría y 10 soles de la Guajira.</p>
-                    <div class="flex justify-center space-x-6">
-                        <div class="bg-red-600 text-white p-5 rounded-3xl font-black shadow-lg">
-                            <i class="fas fa-fire mr-2"></i> +1 DÍA
-                        </div>
-                        <div class="bg-amber-500 text-white p-5 rounded-3xl font-black shadow-lg">
-                            <i class="fas fa-sun mr-2"></i> +10
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.getElementById('check-btn').innerText = "Regresar al Camino";
-            document.getElementById('check-btn').onclick = exitLesson;
-            document.getElementById('check-btn').classList.remove('opacity-50');
-        }
-
-        initPath();
-    </script>
-
-<html lang="es"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aribu - Aprende Wayuunaiki</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
-        
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: #fff;
-            color: #4b4b4b;
-        }
-
-        .aribu-red { color: #b91c1c; }
-        .aribu-orange { color: #f97316; }
-        .aribu-earth { color: #78350f; }
-
-        .btn-primary {
-            background-color: #b91c1c;
-            border-bottom: 4px solid #7f1d1d;
-            transition: all 0.1s;
-        }
-        .btn-primary:active {
-            border-bottom-width: 0;
-            transform: translateY(4px);
-        }
-
-        .lesson-node {
-            width: 80px;
-            height: 70px;
-            border-radius: 50%;
+            height: 76px;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.2s;
-            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
         }
-        .lesson-node:hover:not(.locked) {
-            transform: scale(1.1);
+        .rock-tree-svg {
+            width: 100%;
+            height: 76px;
+            overflow: visible;
+            transform-origin: center top;
+            animation: rockBreathe 4.2s ease-in-out infinite;
         }
-        .lesson-node.locked {
-            background-color: #e5e5e5 !important;
-            color: #afafaf !important;
-            border-bottom: 4px solid #afafaf;
-            cursor: not-allowed;
+        .rock-path-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: visible;
+            transform-origin: center top;
+            animation: rockPulseGlow 5s ease-in-out infinite;
         }
-        .lesson-node.completed {
-            background-color: #fbbf24;
-            border-bottom: 4px solid #d97706;
-            color: white;
+        .rock-branch-base {
+            fill: none;
+            stroke: #e5e5e5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
-        .lesson-node.current {
-            background-color: #b91c1c;
-            border-bottom: 4px solid #7f1d1d;
-            color: white;
+        .rock-branch-active {
+            fill: none;
+            stroke: #b91c1c;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            animation: rockPulseGlow 3.2s ease-in-out infinite;
+        }
+        .rock-leaf-base {
+            fill: #e5e5e5;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: leafFlutter 4.6s ease-in-out infinite;
+        }
+        .rock-leaf-active {
+            fill: #d97706;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: activeLeafSway 3.4s ease-in-out infinite;
         }
 
-        .progress-bar {
-            height: 16px;
-            background-color: #e5e5e5;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%;
-            background-color: #b91c1c;
-            transition: width 0.3s ease;
+        /* Botones responsive consistentes en toda la interfaz */
+        .btn-primary,
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            text-align: center;
+            line-height: 1.25;
+            white-space: normal;
+            word-break: break-word;
         }
 
         .exercise-card {
@@ -609,22 +206,30 @@
             border-bottom: 4px solid #e5e5e5;
             cursor: pointer;
             background: white;
+            transition: all 0.15s;
         }
-        .exercise-card:hover {
-            background-color: #f9fafb;
-        }
+        .exercise-card:hover { background-color: #f9fafb; }
         .exercise-card.selected {
             background-color: #fef2f2;
             border-color: #f87171;
+            border-bottom-color: #ef4444;
             color: #b91c1c;
+        }
+        .exercise-card.matched {
+            background-color: #f0fdf4;
+            border-color: #4ade80;
+            border-bottom-color: #22c55e;
+            color: #15803d;
+            pointer-events: none;
+            opacity: 0.7;
         }
 
         .owl-bubble {
             position: relative;
             background: #ffffff;
             border: 2px solid #e5e5e5;
-            border-radius: 15px;
-            padding: 15px;
+            border-radius: 16px;
+            padding: 14px 16px;
         }
         .owl-bubble::after {
             content: '';
@@ -640,287 +245,848 @@
             background-image: radial-gradient(#b91c1c 0.5px, transparent 0.5px), radial-gradient(#b91c1c 0.5px, #fff 0.5px);
             background-size: 20px 20px;
             background-position: 0 0, 10px 10px;
-            opacity: 0.05;
+            opacity: 0.04;
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: -1;
         }
+
+        /* Pulse animation for voice call */
+        @keyframes callPulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            70% { transform: scale(1.45); opacity: 0; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: rgba(185, 28, 28, 0.35);
+            animation: callPulse 2s infinite;
+        }
+        .pulse-ring.delayed {
+            animation-delay: 0.9s;
+        }
+
+        /* Bottom Nav active */
+        .nav-tab.active {
+            color: #b91c1c;
+        }
+        .nav-tab.active .nav-icon-wrap {
+            background-color: #fef2f2;
+            border: 2px solid #fecaca;
+        }
+            /* Petroglifos de fondo responsive: cambian de forma con scroll y reaccionan al raton */
+        #petroglyph-bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            --scroll-p: 0;
+            --scroll-v: 0;
+            --mx: 0.5;
+            --my: 0.5;
+            --pointer-energy: 0;
+        }
+        .petroglyph-glyph {
+            position: absolute;
+            width: clamp(92px, 16vw, 220px);
+            height: clamp(92px, 16vw, 220px);
+            opacity: 0.14;
+            color: #44403c;
+            transform-origin: center center;
+            will-change: transform, opacity;
+            transition: opacity 0.25s ease;
+        }
+        .petroglyph-glyph svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .petro-stroke {
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: d 0.28s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.25s ease, stroke-width 0.2s ease, stroke 0.25s ease;
+        }
+        .petro-fill {
+            fill: currentColor;
+            opacity: 0.22;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        @keyframes petroRippleBurst {
+            0% {
+                filter: drop-shadow(0 0 0 rgba(185, 28, 28, 0));
+            }
+            45% {
+                filter: drop-shadow(0 0 10px rgba(185, 28, 28, 0.35));
+            }
+            100% {
+                filter: drop-shadow(0 0 0 rgba(185, 28, 28, 0));
+            }
+        }
+        .petroglyph-glyph.petro-pulse {
+            animation: petroRippleBurst 0.55s ease-out;
+        }
+        @media (max-width: 640px) {
+            .petroglyph-glyph {
+                width: clamp(72px, 24vw, 130px);
+                height: clamp(72px, 24vw, 130px);
+                opacity: 0.12;
+            }
+        }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.top-0{top:0px}.-bottom-10{bottom:-2.5rem}.z-50{z-index:50}.z-\[100\]{z-index:100}.mx-auto{margin-left:auto;margin-right:auto}.mb-12{margin-bottom:3rem}.mb-8{margin-bottom:2rem}.ml-auto{margin-left:auto}.mr-2{margin-right:0.5rem}.mt-16{margin-top:4rem}.flex{display:flex}.hidden{display:none}.h-16{height:4rem}.h-20{height:5rem}.min-h-screen{min-height:100vh}.w-full{width:100%}.w-20{width:5rem}.w-40{width:10rem}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-grow{flex-grow:1}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-8 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(2rem * var(--tw-space-x-reverse));margin-left:calc(2rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-12 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(3rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(3rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.rounded-2xl{border-radius:1rem}.rounded-xl{border-radius:0.75rem}.rounded-full{border-radius:9999px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-stone-900{--tw-border-opacity:1;border-color:rgb(28 25 23 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-red-700{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.bg-opacity-40{--tw-bg-opacity:0.4}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-12{padding-left:3rem;padding-right:3rem}.px-4{padding-left:1rem;padding-right:1rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-20{padding-bottom:5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:text-gray-600:hover{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}@media (min-width: 768px){.md\:w-auto{width:auto}.md\:items-center{align-items:center}}</style></head>
-<body class="bg-stone-50 min-h-screen">
+</head>
+<body class="min-h-screen">
     <div class="wayuu-pattern"></div>
+    <!-- Capa de Petroglifos Responsive Reactivos al Scroll y Ratón -->
+    <div id="petroglyph-bg-layer" aria-hidden="true"></div>
+
 
     <!-- Top Bar -->
-    <nav class="sticky top-0 bg-white border-b-2 border-gray-200 z-50">
-        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-8">
+    <nav class="sticky top-0 bg-white/95 backdrop-blur border-b-2 border-gray-200 z-40">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
                 <span class="text-2xl font-black aribu-red tracking-tight">ARIBU</span>
+                <span id="network-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Offline Ready
+                </span>
             </div>
-            <div class="flex items-center space-x-6 font-bold">
-                <div class="flex items-center text-orange-600">
-                    <i class="fas fa-fire mr-2"></i> <span id="streak-val">1</span>
+            <div class="flex items-center space-x-4 sm:space-x-6 font-bold text-sm sm:text-base">
+                <div class="flex items-center text-orange-600" title="Racha">
+                    <i class="fas fa-fire mr-1.5"></i> <span id="streak-val">1</span>
                 </div>
-                <div class="flex items-center text-red-600">
-                    <i class="fas fa-heart mr-2"></i> <span id="health-val">5</span>
+                <div class="flex items-center text-red-600" title="Vidas">
+                    <i class="fas fa-heart mr-1.5"></i> <span id="health-val">5</span>
                 </div>
-                <div class="flex items-center text-amber-500">
-                    <i class="fas fa-sun mr-2"></i> <span id="gems-val">50</span>
+                <div class="flex items-center text-amber-500" title="Soles">
+                    <i class="fas fa-sun mr-1.5"></i> <span id="gems-val">50</span>
                 </div>
             </div>
         </div>
     </nav>
 
     <main class="max-w-4xl mx-auto p-4 flex flex-col items-center">
-        
-        <!-- App Views -->
-        <div id="path-view" class="w-full py-8 space-y-12">
-            <!-- Header Unit -->
-            <div class="w-full bg-stone-800 rounded-xl p-6 text-white mb-8 shadow-lg border-b-4 border-stone-900">
-                <h2 class="text-xl font-black uppercase opacity-70">Unidad 1: Wakuaitpa</h2>
-                <p class="text-2xl font-bold">Saludos y Cortesía</p>
+
+        <!-- 1. VISTA CAMINO (APRENDIZAJE) -->
+        <section id="path-view" class="tab-view w-full py-6 space-y-10">
+            <div class="w-full bg-stone-800 rounded-2xl p-6 text-white shadow-lg border-b-4 border-stone-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-sm font-black uppercase tracking-wider opacity-70">Unidad 1: Wakuaitpa</h2>
+                    <p class="text-2xl font-extrabold">Saludos, Cortesía y Cultura</p>
+                </div>
+                <button onclick="switchTab('ong')" class="w-full sm:w-auto justify-center bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase px-4 py-2.5 rounded-xl border border-white/20 transition">
+                    <i class="fas fa-shield-heart mr-1.5"></i> Ir a Modo ONG
+                </button>
             </div>
 
-            <!-- The Path -->
-            <div id="levels-container" class="flex flex-col items-center space-y-12"><div class="lesson-node current" style="margin-left: 0px;"><i class="fas fa-hands-clapping text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Anasüatpa</div></div><div class="lesson-node locked" style="margin-left: 49.8747px;"><i class="fas fa-users text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Familia y Clan</div></div><div class="lesson-node locked" style="margin-left: 7.056px;"><i class="fas fa-mountain-sun text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">La Tierra (Mma)</div></div><div class="lesson-node locked" style="margin-left: -48.8765px;"><i class="fas fa-mitten text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Tejidos (Kanasü)</div></div><div class="lesson-node locked" style="margin-left: -13.9708px;"><i class="fas fa-scroll text-2xl"></i><div class="absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600">Sabiduría Ancestral</div></div><div class="flex items-center space-x-4 max-w-sm mt-16 pb-20">
-                <div class="w-20 h-20 bg-red-700 rounded-full flex items-center justify-center text-white text-3xl shadow-xl">
-                    <i class="fas fa-dove"></i>
-                </div>
-                <div class="owl-bubble font-bold italic shadow-sm border-stone-200">
-                    "¡Jamaya! Aprender Wayuunaiki mantiene viva la cultura de nuestros ancestros."
-                </div>
-            </div></div>
-        </div>
+            <div id="levels-container" class="flex flex-col items-center space-y-12 pb-6"></div>
+        </section>
 
-        <!-- Lesson View (Hidden by default) -->
-        <div id="lesson-view" class="hidden w-full max-w-2xl py-8">
-            <div class="flex items-center space-x-4 mb-12">
-                <button onclick="exitLesson()" class="text-gray-400 hover:text-gray-600 text-2xl">
+        <!-- VISTA DE LECCIÓN ACTIVA -->
+        <section id="lesson-view" class="hidden w-full max-w-2xl py-6 pb-32">
+            <div class="flex items-center space-x-4 mb-8">
+                <button onclick="exitLesson()" class="text-stone-400 hover:text-stone-600 text-2xl">
                     <i class="fas fa-times"></i>
                 </button>
                 <div class="progress-bar flex-grow">
                     <div id="lesson-progress" class="progress-fill" style="width: 0%"></div>
                 </div>
+                <span id="exercise-counter" class="text-xs font-black text-stone-400 uppercase whitespace-nowrap">1 / 2</span>
             </div>
 
-            <div id="exercise-content" class="space-y-8">
-                <!-- Exercise content injected here -->
-            </div>
+            <div id="exercise-content" class="space-y-6"></div>
 
-            <!-- Footer for Check -->
-            <div class="fixed bottom-0 left-0 w-full bg-white border-t-2 border-gray-200 p-6 z-50">
-                <div class="max-w-2xl mx-auto flex justify-between items-center">
-                    <div id="feedback-message" class="hidden font-bold text-xl"></div>
-                    <button id="check-btn" onclick="checkAnswer()" class="btn-primary text-white font-black px-12 py-3 rounded-xl uppercase tracking-wider w-full md:w-auto ml-auto">
+            <!-- Footer Comprobar -->
+            <div class="fixed bottom-0 left-0 w-full bg-white border-t-2 border-gray-200 p-4 sm:p-6 z-50">
+                <div class="max-w-2xl mx-auto flex justify-between items-center gap-4">
+                    <div id="feedback-message" class="hidden font-bold text-sm text-stone-500"></div>
+                    <button id="check-btn" onclick="checkAnswer()" class="btn-primary text-white font-black px-10 py-3.5 rounded-2xl uppercase tracking-wider w-full md:w-auto ml-auto opacity-50">
                         Comprobar
                     </button>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <!-- 2. VISTA HISTORIAS + TRADUCTOR + FORMATO ONG -->
+        <section id="stories-view" class="tab-view hidden w-full py-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-black text-stone-800">Historias y Traductor</h2>
+                    <p class="text-sm text-stone-500 font-semibold">Origen en ES / EN traducido por el motor local de ARIBU.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-stone-200 p-1 rounded-xl flex text-xs font-black">
+                        <button id="lang-es-btn" onclick="setStoryLang('es')" class="px-3 py-1.5 rounded-lg bg-white text-stone-800 shadow-sm">ES</button>
+                        <button id="lang-en-btn" onclick="setStoryLang('en')" class="px-3 py-1.5 rounded-lg text-stone-600">EN</button>
+                    </div>
+                    <button id="ong-format-toggle" onclick="toggleOngStoryMode()" class="btn-secondary text-xs font-black uppercase px-3 py-2 rounded-xl text-stone-700">
+                        <i class="fas fa-clipboard-list mr-1"></i> Vista ONG
+                    </button>
+                </div>
+            </div>
+
+            <div id="stories-list" class="grid gap-4"></div>
+            <div id="story-reader" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- 3. VISTA LLAMADA DE PRÁCTICA (ESTILO LUCY / OFFLINE) -->
+        <section id="call-view" class="tab-view hidden w-full max-w-lg py-6">
+            <div class="bg-white border-2 border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-6">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-stone-400">
+                    <span class="bg-stone-100 text-stone-600 px-2.5 py-1 rounded-full"><i class="fas fa-wifi-slash mr-1"></i> Modo Offline</span>
+                    <span id="call-timer" class="font-mono text-sm text-stone-600">00:00</span>
+                </div>
+
+                <!-- Avatar con ondas -->
+                <div class="relative w-32 h-32 mx-auto flex items-center justify-center my-4">
+                    <div id="ring-1" class="pulse-ring hidden"></div>
+                    <div id="ring-2" class="pulse-ring delayed hidden"></div>
+                    <div class="relative w-28 h-28 bg-red-700 rounded-full flex items-center justify-center text-white text-5xl shadow-xl border-4 border-white">
+                        <i class="fas fa-dove"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-stone-800">Tutora Aribu</h2>
+                    <p id="call-status" class="text-sm font-bold text-stone-500">Práctica guiada de conversación (Sin conexión)</p>
+                </div>
+
+                <!-- Burbuja de diálogo actual -->
+                <div id="call-transcript" class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-4 text-left space-y-2 hidden">
+                    <div class="text-xs font-black uppercase text-red-700">Tutora dice:</div>
+                    <p id="call-wayuu" class="text-xl font-black text-stone-800"></p>
+                    <p id="call-translation" class="text-sm font-semibold text-stone-500 italic"></p>
+                    <p id="call-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-2"></p>
+                </div>
+
+                <!-- Opciones de respuesta del usuario -->
+                <div id="call-options" class="space-y-2.5 hidden"></div>
+
+                <!-- Botones de control -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2">
+                    <button id="call-start-btn" onclick="startVoiceCall()" class="w-full sm:w-auto justify-center bg-emerald-600 hover:bg-emerald-700 border-b-4 border-emerald-800 text-white font-black px-6 sm:px-8 py-3.5 rounded-full flex items-center gap-2 transition">
+                        <i class="fas fa-phone"></i> Iniciar Llamada
+                    </button>
+                    <button id="call-end-btn" onclick="endVoiceCall()" class="hidden w-full sm:w-auto justify-center bg-red-600 hover:bg-red-700 border-b-4 border-red-800 text-white font-black px-6 sm:px-8 py-3.5 rounded-full flex items-center gap-2 transition">
+                        <i class="fas fa-phone-slash"></i> Colgar
+                    </button>
+                </div>
+
+                <div class="pt-4 border-t border-stone-100 text-xs text-stone-400 font-semibold">
+                    ¿Con internet? <span class="text-stone-600 font-bold">Práctica libre con IA (Voz en tiempo real)</span> disponible en versión conectada.
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. VISTA FICHAS OFFLINE ONG -->
+        <section id="ong-view" class="tab-view hidden w-full py-6 space-y-6">
+            <div class="bg-stone-800 text-white rounded-2xl p-6 shadow-md border-b-4 border-stone-900">
+                <h2 class="text-xs font-black uppercase tracking-wider text-amber-400">Herramienta de Campo · Local-First</h2>
+                <p class="text-2xl font-black mt-1">Fichas Rápidas para ONG</p>
+                <p class="text-sm text-stone-300 mt-1">Frases verificadas para mostrar o leer en zonas sin señal.</p>
+            </div>
+
+            <!-- Buscador y filtros -->
+            <div class="space-y-3">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                    <input id="ong-search" oninput="renderOngCards()" type="text" placeholder="Buscar frase en español, inglés o Wayuunaiki..." class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-red-600 outline-none font-bold text-stone-700 bg-white">
+                </div>
+                <div id="ong-categories" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="ong-cards-grid" class="grid sm:grid-cols-2 gap-4"></div>
+        </section>
+
     </main>
 
-    <!-- Success/Failure Modals -->
-    <div id="result-overlay" class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-4 bg-black bg-opacity-40">
-        <div id="result-card" class="w-full max-w-lg bg-white rounded-2xl p-8 transform transition-transform translate-y-full">
-            <div id="result-content" class="text-center"></div>
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 w-full bg-white border-t-2 border-stone-200 z-40">
+        <div class="max-w-4xl mx-auto px-2 h-20 grid grid-cols-4 gap-1 items-center">
+            <button onclick="switchTab('path')" data-tab="path" class="nav-tab active flex flex-col items-center justify-center gap-1 text-stone-500 font-extrabold text-[11px] uppercase">
+                <span class="nav-icon-wrap w-12 h-8 rounded-xl flex items-center justify-center text-lg transition"><i class="fas fa-route"></i></span>
+                <span>Camino</span>
+            </button>
+            <button onclick="switchTab('stories')" data-tab="stories" class="nav-tab flex flex-col items-center justify-center gap-1 text-stone-500 font-extrabold text-[11px] uppercase">
+                <span class="nav-icon-wrap w-12 h-8 rounded-xl flex items-center justify-center text-lg transition"><i class="fas fa-book-open"></i></span>
+                <span>Historias</span>
+            </button>
+            <button onclick="switchTab('call')" data-tab="call" class="nav-tab flex flex-col items-center justify-center gap-1 text-stone-500 font-extrabold text-[11px] uppercase">
+                <span class="nav-icon-wrap w-12 h-8 rounded-xl flex items-center justify-center text-lg transition"><i class="fas fa-phone-volume"></i></span>
+                <span>Llamada</span>
+            </button>
+            <button onclick="switchTab('ong')" data-tab="ong" class="nav-tab flex flex-col items-center justify-center gap-1 text-stone-500 font-extrabold text-[11px] uppercase">
+                <span class="nav-icon-wrap w-12 h-8 rounded-xl flex items-center justify-center text-lg transition"><i class="fas fa-hands-helping"></i></span>
+                <span>Fichas ONG</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal Resultado de Ejercicio -->
+    <div id="result-overlay" class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-4 bg-black/40">
+        <div id="result-card" class="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 transform transition-transform translate-y-full shadow-2xl">
+            <div id="result-content"></div>
         </div>
     </div>
 
+    <!-- Modal Pantalla Completa para Fichas ONG -->
+    <div id="fullscreen-card-modal" class="hidden fixed inset-0 z-[110] bg-stone-900 text-white p-6 flex flex-col justify-between">
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-black uppercase tracking-widest text-amber-400">Modo Lectura Local · ARIBU</span>
+            <button onclick="closeFullscreenCard()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="fullscreen-card-body" class="text-center space-y-6 my-auto"></div>
+        <button onclick="closeFullscreenCard()" class="w-full bg-white text-stone-900 font-black py-4 rounded-2xl uppercase tracking-wider">Cerrar</button>
+    </div>
+
     <script>
-        // Game State
-        const state = {
-            completedLessons: JSON.parse(localStorage.getItem('aribu_progress')) || [0],
-            streak: 1,
-            health: 5,
-            view: 'path'
+        /* =========================================================
+           CORPUS EMBEBIDO (Listo para extraer a corpus-demo.json)
+           ========================================================= */
+        const CORPUS = {
+            lessons: [
+                {
+                    id: 0,
+                    title: "Anasüatpa",
+                    icon: "fa-hands-clapping",
+                    exercises: [
+                        {
+                            type: "select",
+                            question: "¿Cómo se dice 'Hola / ¿Cómo estás?' en Wayuunaiki?",
+                            options: ["Antusu", "Jamaya", "Watutta"],
+                            answer: 1,
+                            retrotraduccion: "Saludo de encuentro y pregunta cordial por el bienestar.",
+                            nota_cultural: "En la interacción cotidiana, saludar con calma abre el diálogo respetuoso."
+                        },
+                        {
+                            type: "translate",
+                            question: "Arma la frase: 'Bienvenido amigo'",
+                            phrase: "Bienvenido amigo",
+                            words: ["Antusu", "püchi", "tapañü", "anayaa", "kami", "maalia"],
+                            answer: "Antusu tapañü",
+                            retrotraduccion: "Llegada / bienvenida hacia el compañero.",
+                            nota_cultural: "Expresa hospitalidad al recibir a un visitante en el hogar o comunidad."
+                        },
+                        {
+                            type: "match_pairs",
+                            question: "Empareja cada concepto Wayuu con su significado:",
+                            pairs: [
+                                { left: "Wayuu", right: "Gente / Persona" },
+                                { left: "Mma", right: "Madre Tierra" },
+                                { left: "Kanasü", right: "Diseños geométricos" }
+                            ],
+                            retrotraduccion: "Asociación de vocabulario base y cosmovisión.",
+                            nota_cultural: "Estos términos estructuran la identidad, el territorio y el arte del tejido."
+                        }
+                    ]
+                },
+                {
+                    id: 1,
+                    title: "Familia y Clan",
+                    icon: "fa-users",
+                    exercises: [
+                        {
+                            type: "context_choice",
+                            contexto: "Llegas por primera vez a una ranchería y te presentan a un grupo de personas.",
+                            question: "¿Qué significa la palabra 'Wayuu'?",
+                            options: ["Gente / Persona", "Desierto", "Tejedor"],
+                            answer: 0,
+                            retrotraduccion: "Autodenominación del pueblo: persona o ser humano.",
+                            nota_cultural: "Reconocer la palabra refuerza el respeto hacia la identidad comunitaria."
+                        },
+                        {
+                            type: "fill_blank",
+                            question: "Completa la frase con la palabra correcta:",
+                            sentenceBefore: "En la familia, la palabra para 'Madre' es ",
+                            sentenceAfter: ".",
+                            options: ["Ma'a", "Iira", "Ei"],
+                            answer: "Ei",
+                            retrotraduccion: "Término de parentesco central en la estructura matrilineal.",
+                            nota_cultural: "El clan (eirukuu) se hereda por línea materna."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "La Tierra (Mma)",
+                    icon: "fa-mountain-sun",
+                    exercises: [
+                        {
+                            type: "select",
+                            question: "¿Cómo se le llama a la Madre Tierra en la cosmogonía Wayuu?",
+                            options: ["Mma", "Juya", "Püloi"],
+                            answer: 0,
+                            retrotraduccion: "Mma: territorio vital y madre que sustenta.",
+                            nota_cultural: "La tierra no es solo un espacio físico, sino un vínculo espiritual y ancestral."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Tejidos (Kanasü)",
+                    icon: "fa-mitten",
+                    exercises: [
+                        {
+                            type: "select",
+                            question: "¿Cuál es el nombre de los diseños geométricos en las mochilas?",
+                            options: ["Susu", "Kanasü", "Wuarat"],
+                            answer: 1,
+                            retrotraduccion: "Kanasü: arte del entrelazado simbólico.",
+                            nota_cultural: "Cada figura en el tejido narra elementos de la naturaleza y la vida diaria."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Sabiduría Ancestral",
+                    icon: "fa-scroll",
+                    exercises: [
+                        {
+                            type: "back_translation_check",
+                            wayuunaiki: "Pütchipü'ü",
+                            question: "¿Cuál es la función real del Pütchipü'ü según su contexto cultural?",
+                            options: [
+                                "Mediador de la palabra encargado de resolver conflictos",
+                                "Comerciante de tejidos en la ciudad",
+                                "Constructor de viviendas"
+                            ],
+                            answer: 0,
+                            retrotraduccion: "Portador de la palabra justa y conciliadora.",
+                            nota_cultural: "El sistema normativo Wayuu prioriza el diálogo y la reparación pacífica."
+                        }
+                    ]
+                }
+            ],
+            stories: [
+                {
+                    id: "hist-01",
+                    titulo_es: "Primer contacto en la comunidad",
+                    titulo_en: "First contact in the community",
+                    categoria: "Protocolo / ONG",
+                    segmentos: [
+                        {
+                            es: "Hola, ¿cómo estás? Venimos a conversar con respeto.",
+                            en: "Hello, how are you? We come to talk with respect.",
+                            wayuunaiki: "Jamaya, antüshii waya süpüla aashajaa.",
+                            retro_es: "Saludo cordial; venimos con el fin de dialogar.",
+                            retro_en: "Friendly greeting; we come in order to converse.",
+                            nota: "Saludar primero y explicar el propósito evita tensiones.",
+                            verificado: true
+                        },
+                        {
+                            es: "Queremos saber si hay alguna necesidad urgente de agua o salud.",
+                            en: "We would like to know if there is any urgent need for water or health.",
+                            wayuunaiki: "Jüma wane kasa püla'a wüin otta ayuulii.",
+                            retro_es: "Consulta sobre necesidades prioritarias de agua o salud.",
+                            retro_en: "Inquiry about priority needs regarding water or health.",
+                            nota: "Borrador asistido por el motor local; validar con enlace comunitario en campo.",
+                            verificado: false
+                        }
+                    ]
+                },
+                {
+                    id: "hist-02",
+                    titulo_es: "La importancia de la palabra",
+                    titulo_en: "The importance of the word",
+                    categoria: "Cultura",
+                    segmentos: [
+                        {
+                            es: "En la comunidad, la palabra calma los desacuerdos.",
+                            en: "In the community, the spoken word calms disagreements.",
+                            wayuunaiki: "Sünainjee tü pütchikat anasü süpüla anaajaa.",
+                            retro_es: "Por medio de la palabra se logra el entendimiento.",
+                            retro_en: "Through the word, understanding is achieved.",
+                            nota: "La figura del Pütchipü'ü guía estos procesos de diálogo.",
+                            verificado: true
+                        }
+                    ]
+                }
+            ],
+            callTurns: [
+                {
+                    tutorWayuu: "¡Jamaya! Antusu tapañü.",
+                    tutorEs: "¡Hola! Bienvenido amigo.",
+                    nota: "En una llamada o encuentro inicial, responde con cordialidad.",
+                    options: [
+                        { label: "Jamaya, anasü taya (Hola, estoy bien)", next: 1, feedback: "¡Excelente saludo!" },
+                        { label: "Mma (Tierra)", next: 1, feedback: "No era un saludo, pero sigamos practicando." }
+                    ]
+                },
+                {
+                    tutorWayuu: "¿Kasa püshekaka sünainjee? (¿Qué vienes a buscar?)",
+                    tutorEs: "Pregunta cortés por el propósito de la visita.",
+                    nota: "En contexto comunitario, siempre explica el motivo de forma breve.",
+                    options: [
+                        { label: "Süpüla aashajaa (Para conversar y aprender)", next: 2, feedback: "¡Muy bien! Respuesta respetuosa." },
+                        { label: "Kanasü (Tejido)", next: 2, feedback: "Eso significa tejido; la idea era explicar el propósito." }
+                    ]
+                },
+                {
+                    tutorWayuu: "¡Anasü maalia! Wayuu anasü.",
+                    tutorEs: "¡Qué bueno! Gente de bien. Gracias por practicar hoy.",
+                    nota: "Has completado la llamada guiada sin conexión.",
+                    options: []
+                }
+            ],
+            ongCards: [
+                {
+                    cat: "Saludos",
+                    wayuu: "Jamaya",
+                    es: "Hola / ¿Cómo estás?",
+                    en: "Hello / How are you?",
+                    retro: "Saludo de encuentro",
+                    nota: "Usar siempre al iniciar la conversación."
+                },
+                {
+                    cat: "Saludos",
+                    wayuu: "Antusu tapañü",
+                    es: "Bienvenido amigo / compañero",
+                    en: "Welcome friend / companion",
+                    retro: "Expresión de hospitalidad",
+                    nota: "Apropiado para recibir o responder con calidez."
+                },
+                {
+                    cat: "Cultura",
+                    wayuu: "Pütchipü'ü",
+                    es: "Palabrero / Mediador comunitario",
+                    en: "Word-bearer / Community mediator",
+                    retro: "Autoridad tradicional de conciliación",
+                    nota: "Respetar su rol en procesos de diálogo o acuerdos."
+                },
+                {
+                    cat: "Identidad",
+                    wayuu: "Wayuu",
+                    es: "Gente / Persona",
+                    en: "People / Person",
+                    retro: "Autodenominación del pueblo",
+                    nota: "Preferir este término al referirse a la comunidad."
+                },
+                {
+                    cat: "Territorio",
+                    wayuu: "Mma",
+                    es: "Madre Tierra / Territorio",
+                    en: "Mother Earth / Territory",
+                    retro: "Vínculo vital con la tierra",
+                    nota: "Cuidar el entorno al realizar actividades en campo."
+                }
+            ]
         };
 
-        const lessons = [
-            {
-                id: 0,
-                title: "Anasüatpa",
-                icon: "fa-hands-clapping",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cómo se dice 'Hola' (¿Cómo estás?) en Wayuunaiki?",
-                        options: ["Antusu", "Jamaya", "Watutta"],
-                        answer: 1
-                    },
-                    {
-                        type: "translate",
-                        question: "Traduce esta frase:",
-                        phrase: "Bienvenido amigo",
-                        words: ["Antusu", "püchi", "tapañü", "anayaa", "kami", "maalia"],
-                        answer: "Antusu tapañü"
-                    }
-                ]
-            },
-            {
-                id: 1,
-                title: "Familia y Clan",
-                icon: "fa-users",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Qué significa la palabra 'Wayuu'?",
-                        options: ["Gente / Persona", "Desierto", "Tejedor"],
-                        answer: 0
-                    },
-                    {
-                        type: "select",
-                        question: "¿Cómo se dice 'Madre'?",
-                        options: ["Ma'a", "Iira", "Ei"],
-                        answer: 2
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "La Tierra (Mma)",
-                icon: "fa-mountain-sun",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cómo se le llama a la Madre Tierra en la cosmogonía Wayuu?",
-                        options: ["Mma", "Juya", "Püloi"],
-                        answer: 0
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "Tejidos (Kanasü)",
-                icon: "fa-mitten",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Cuál es el nombre de los diseños geométricos en las mochilas?",
-                        options: ["Susu", "Kanasü", "Wuarat"],
-                        answer: 1
-                    }
-                ]
-            },
-            {
-                id: 4,
-                title: "Sabiduría Ancestral",
-                icon: "fa-scroll",
-                exercises: [
-                    {
-                        type: "select",
-                        question: "¿Quién es el mediador encargado de resolver conflictos en la comunidad?",
-                        options: ["Pütchipü'ü", "Outsu", "Alaula"],
-                        answer: 0
-                    }
-                ]
-            }
-        ];
+        /* =========================================================
+           ESTADO GLOBAL PERSISTENTE (localStorage)
+           ========================================================= */
+        const state = {
+            completedLessons: JSON.parse(localStorage.getItem('aribu_progress')) || [0],
+            streak: parseInt(localStorage.getItem('aribu_streak') || '1', 10),
+            gems: parseInt(localStorage.getItem('aribu_gems') || '50', 10),
+            health: 5,
+            storyLang: 'es',
+            ongStoryMode: false,
+            activeStoryId: null,
+            ongCategory: 'Todas'
+        };
 
+        function syncHeaderStats() {
+            document.getElementById('streak-val').innerText = state.streak;
+            document.getElementById('health-val').innerText = state.health;
+            document.getElementById('gems-val').innerText = state.gems;
+            localStorage.setItem('aribu_progress', JSON.stringify(state.completedLessons));
+            localStorage.setItem('aribu_streak', state.streak);
+            localStorage.setItem('aribu_gems', state.gems);
+        }
+
+        /* =========================================================
+           INDICADOR OFFLINE / ONLINE
+           ========================================================= */
+        function updateNetworkBadge() {
+            const badge = document.getElementById('network-badge');
+            if (navigator.onLine) {
+                badge.className = "text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Offline Ready`;
+            } else {
+                badge.className = "text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Sin Red`;
+            }
+        }
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+
+        /* =========================================================
+           NAVEGACIÓN ENTRE PESTAÑAS
+           ========================================================= */
+        function switchTab(tabName) {
+            document.getElementById('lesson-view').classList.add('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`${tabName}-view`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+
+            if (tabName === 'path') initPath();
+            if (tabName === 'stories') renderStoriesList();
+            if (tabName === 'ong') { renderOngCategories(); renderOngCards(); }
+            if (tabName !== 'call') endVoiceCall();
+        }
+
+        /* =========================================================
+           1. CAMINO Y MOTOR DE EJERCICIOS
+           ========================================================= */
         let activeLesson = null;
         let currentExerciseIndex = 0;
         let selectedOption = null;
         let selectedWords = [];
+        let matchLeftSelected = null;
+        let matchedCount = 0;
 
         function initPath() {
             const container = document.getElementById('levels-container');
             container.innerHTML = '';
-            
-            lessons.forEach((lesson, index) => {
+
+            const stage = document.createElement('div');
+            stage.className = "rock-path-stage flex flex-col items-center space-y-14 pt-2 pb-4";
+
+            const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svgEl.setAttribute("class", "rock-path-svg");
+            svgEl.setAttribute("viewBox", "0 0 560 760");
+            svgEl.setAttribute("preserveAspectRatio", "xMidYMin meet");
+            stage.appendChild(svgEl);
+
+            const isCompact = window.innerWidth < 480;
+            const scaleFactor = isCompact ? 0.65 : 1;
+            const offsets = [0, -78, 78, -68, 68].map(v => Math.round(v * scaleFactor));
+
+            CORPUS.lessons.forEach((lesson, index) => {
                 const isCompleted = state.completedLessons.includes(index + 1);
                 const isUnlocked = state.completedLessons.includes(index);
-                const isCurrent = isUnlocked && !isCompleted;
+                const offsetX = offsets[index % offsets.length];
+
+                const wrap = document.createElement('div');
+                wrap.className = "rock-path-node-wrap";
+                wrap.style.transform = `translateX(${offsetX}px)`;
 
                 const node = document.createElement('div');
                 node.className = `lesson-node ${!isUnlocked ? 'locked' : (isCompleted ? 'completed' : 'current')}`;
                 node.innerHTML = `<i class="fas ${lesson.icon} text-2xl"></i>`;
-                
-                const offset = Math.sin(index * 1.5) * 50;
-                node.style.marginLeft = `${offset}px`;
-
-                if (isUnlocked) {
-                    node.onclick = () => startLesson(index);
-                }
+                if (isUnlocked) node.onclick = () => startLesson(index);
 
                 const label = document.createElement('div');
-                label.className = "absolute -bottom-10 font-black uppercase text-xs w-40 text-center text-stone-600";
+                label.className = "mt-2.5 font-black uppercase text-xs w-44 text-center text-stone-600 tracking-wide";
                 label.innerText = lesson.title;
-                node.appendChild(label);
 
-                container.appendChild(node);
+                wrap.appendChild(node);
+                wrap.appendChild(label);
+                stage.appendChild(wrap);
             });
 
-            // Motivation
             const duoBox = document.createElement('div');
-            duoBox.className = "flex items-center space-x-4 max-w-sm mt-16 pb-20";
+            duoBox.className = "rock-path-node-wrap flex-row items-center space-x-4 max-w-sm mt-4";
             duoBox.innerHTML = `
-                <div class="w-20 h-20 bg-red-700 rounded-full flex items-center justify-center text-white text-3xl shadow-xl">
+                <div class="w-20 h-20 flex-shrink-0 bg-red-700 rounded-full flex items-center justify-center text-white text-3xl shadow-xl border-4 border-white">
                     <i class="fas fa-dove"></i>
                 </div>
-                <div class="owl-bubble font-bold italic shadow-sm border-stone-200">
-                    "¡Jamaya! Aprender Wayuunaiki mantiene viva la cultura de nuestros ancestros."
+                <div class="owl-bubble font-bold italic text-sm shadow-sm border-stone-200">
+                    "¡Jamaya! Aprender Wayuunaiki mantiene viva la cultura y nos acerca en el camino."
                 </div>
             `;
-            container.appendChild(duoBox);
+            stage.appendChild(duoBox);
+            container.appendChild(stage);
+
+            requestAnimationFrame(() => {
+                const stageRect = stage.getBoundingClientRect();
+                const w = stageRect.width || 560;
+                const h = stageRect.height || 760;
+                svgEl.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+                const nodeEls = stage.querySelectorAll('.lesson-node');
+                const pts = Array.from(nodeEls).map((el, idx) => {
+                    const r = el.getBoundingClientRect();
+                    return {
+                        x: r.left - stageRect.left + r.width / 2,
+                        y: r.top - stageRect.top + r.height / 2,
+                        unlocked: state.completedLessons.includes(idx),
+                        completed: state.completedLessons.includes(idx + 1)
+                    };
+                });
+
+                if (pts.length === 0) return;
+
+                let svgMarkup = '';
+                const rootX = w / 2;
+                const rootTopY = Math.max(6, pts[0].y - 56);
+
+                // Construir sendero descendente continuo (copa/inicio -> nodos -> tutora)
+                const allChain = [{ x: rootX, y: rootTopY, active: true }];
+                for (let i = 0; i < pts.length; i++) {
+                    allChain.push({ x: pts[i].x, y: pts[i].y, active: pts[i].unlocked || pts[i].completed });
+                }
+                const duoEl = stage.querySelector('.owl-bubble')?.parentElement?.querySelector('.w-20');
+                if (duoEl) {
+                    const dr = duoEl.getBoundingClientRect();
+                    allChain.push({
+                        x: dr.left - stageRect.left + dr.width / 2,
+                        y: dr.top - stageRect.top + dr.height / 2,
+                        active: pts[pts.length - 1].completed
+                    });
+                }
+
+                // Detalles de ramas descendentes del árbol y hojas/brotes en reposo
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const a = pts[i];
+                    const b = pts[i + 1];
+                    const midY = (a.y + b.y) / 2;
+                    const ctrlX = (a.x + b.x) / 2 + (i % 2 === 0 ? -42 : 42);
+                    const dir = b.x >= a.x ? 1 : -1;
+                    const sideX = ctrlX + dir * 58;
+                    const sideY = midY + 12;
+                    const subX = sideX + dir * 24;
+                    const subY = sideY - 14;
+
+                    svgMarkup += `<path class="rock-branch-base" stroke-width="3.2" d="M ${ctrlX} ${midY} Q ${ctrlX + dir * 26} ${midY + 4} ${sideX} ${sideY}" />`;
+                    svgMarkup += `<path class="rock-branch-base" stroke-width="2.4" d="M ${sideX} ${sideY} L ${subX} ${subY}" />`;
+
+                    const leafActive = b.unlocked || b.completed;
+                    const leafCls = leafActive ? "rock-leaf-active" : "rock-leaf-base";
+                    svgMarkup += `<polygon class="${leafCls}" style="animation-delay:${(i * 0.35).toFixed(2)}s" points="${subX},${subY} ${subX + dir * 10},${subY - 5} ${subX + dir * 5},${subY + 6}" />`;
+
+                    const oppDir = -dir;
+                    const oppX = a.x + oppDir * 48;
+                    const oppY = a.y + 24;
+                    svgMarkup += `<path class="rock-branch-base" stroke-width="2.6" d="M ${a.x} ${a.y + 10} L ${oppX} ${oppY}" />`;
+                    svgMarkup += `<polygon class="${a.completed ? 'rock-leaf-active' : 'rock-leaf-base'}" style="animation-delay:${(i * 0.35 + 0.18).toFixed(2)}s" points="${oppX},${oppY} ${oppX + oppDir * 9},${oppY + 4} ${oppX + oppDir * 4},${oppY - 6}" />`;
+                }
+
+                // Sendero serpentino con borde/sombra inferior, vía principal y línea central discontinua
+                for (let i = 0; i < allChain.length - 1; i++) {
+                    const p1 = allChain[i];
+                    const p2 = allChain[i + 1];
+                    const midY = (p1.y + p2.y) / 2;
+                    const ctrlX = (p1.x + p2.x) / 2 + (i % 2 === 0 ? -42 : 42);
+                    const segD = `M ${p1.x} ${p1.y} Q ${ctrlX} ${midY} ${p2.x} ${p2.y}`;
+
+                    // Borde inferior / volumen del sendero (estilo referencia)
+                    svgMarkup += `<path fill="none" stroke="#d6d3d1" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" d="${segD}" transform="translate(0, 3)" />`;
+                    // Vía base o activa (rojo Wayuu #b91c1c cuando está desbloqueada/completada)
+                    const trackColor = p2.active ? "#b91c1c" : "#292524";
+                    svgMarkup += `<path fill="none" stroke="${trackColor}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="${segD}" />`;
+                    // Línea central discontinua
+                    svgMarkup += `<path fill="none" stroke="#fafaf9" stroke-width="2.4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round" d="${segD}" />`;
+                }
+
+                svgEl.innerHTML = svgMarkup;
+            });
         }
 
         function startLesson(index) {
-            activeLesson = lessons[index];
+            activeLesson = CORPUS.lessons[index];
             currentExerciseIndex = 0;
-            state.view = 'lesson';
             document.getElementById('path-view').classList.add('hidden');
+            document.getElementById('bottom-nav').classList.add('hidden');
             document.getElementById('lesson-view').classList.remove('hidden');
             renderExercise();
         }
 
         function exitLesson() {
-            state.view = 'path';
-            document.getElementById('path-view').classList.remove('hidden');
             document.getElementById('lesson-view').classList.add('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+            document.getElementById('path-view').classList.remove('hidden');
             initPath();
+        }
+
+        function setLessonProgress(ratio) {
+            const clamped = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+            const bar = document.getElementById('lesson-progress');
+            if (bar) bar.style.width = `${clamped}%`;
         }
 
         function renderExercise() {
             const ex = activeLesson.exercises[currentExerciseIndex];
             const content = document.getElementById('exercise-content');
-            const progress = ((currentExerciseIndex) / activeLesson.exercises.length) * 100;
-            document.getElementById('lesson-progress').style.width = `${progress}%`;
-            
+            const total = activeLesson.exercises.length;
+            setLessonProgress(currentExerciseIndex / total);
+            document.getElementById('exercise-counter').innerText = `${currentExerciseIndex + 1} / ${total}`;
+
             selectedOption = null;
             selectedWords = [];
-            
-            let html = `<h2 class="text-3xl font-black mb-8 text-stone-800">${ex.question}</h2>`;
+            matchLeftSelected = null;
+            matchedCount = 0;
 
-            if (ex.type === 'select') {
-                html += `<div class="grid gap-4">`;
+            let html = '';
+
+            if (ex.type === 'context_choice' && ex.contexto) {
+                html += `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-sm font-bold text-amber-900">
+                    <i class="fas fa-location-dot mr-2"></i>${ex.contexto}
+                </div>`;
+            }
+
+            html += `<h2 class="text-2xl sm:text-3xl font-black text-stone-800">${ex.question}</h2>`;
+
+            if (ex.type === 'select' || ex.type === 'context_choice' || ex.type === 'back_translation_check') {
+                if (ex.wayuunaiki && ex.type === 'back_translation_check') {
+                    html += `<div class="p-5 bg-stone-100 border-2 border-stone-200 rounded-2xl text-center text-3xl font-black aribu-red">${ex.wayuunaiki}</div>`;
+                }
+                html += `<div class="grid gap-3">`;
                 ex.options.forEach((opt, i) => {
                     html += `
-                        <div onclick="selectOption(${i})" id="opt-${i}" class="exercise-card p-5 rounded-2xl font-bold text-xl flex items-center shadow-sm">
-                            <span class="w-10 h-10 border-2 rounded-xl flex items-center justify-center mr-4 text-sm bg-stone-50">${i + 1}</span>
-                            ${opt}
-                        </div>
-                    `;
+                        <div onclick="selectOption(${i})" id="opt-${i}" class="option-card exercise-card p-4 sm:p-5 rounded-2xl font-bold text-lg flex items-center shadow-sm">
+                            <span class="w-9 h-9 border-2 rounded-xl flex items-center justify-center mr-4 text-xs font-black bg-stone-50 flex-shrink-0">${i + 1}</span>
+                            <span>${opt}</span>
+                        </div>`;
                 });
                 html += `</div>`;
+            } else if (ex.type === 'fill_blank') {
+                html += `
+                    <div class="p-6 bg-stone-100 border-2 border-stone-200 rounded-2xl text-xl font-bold text-stone-700 leading-relaxed">
+                        ${ex.sentenceBefore}<span id="blank-slot" class="inline-block min-w-[70px] border-b-4 border-red-700 text-red-700 text-center px-2">____</span>${ex.sentenceAfter}
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        ${ex.options.map((opt, i) => `<button onclick="selectBlank('${opt.replace(/'/g, "\\'")}', ${i})" id="opt-${i}" class="option-card exercise-card px-6 py-3 rounded-2xl font-extrabold text-lg">${opt}</button>`).join('')}
+                    </div>`;
             } else if (ex.type === 'translate') {
                 html += `
-                    <div class="mb-8 p-8 bg-stone-100 border-2 border-stone-200 rounded-3xl italic text-2xl text-stone-700">
-                        "${ex.phrase}"
+                    <div class="p-6 bg-stone-100 border-2 border-stone-200 rounded-2xl italic text-xl font-bold text-stone-700">"${ex.phrase}"</div>
+                    <div id="answer-slots" class="min-h-[64px] border-b-2 border-stone-300 flex flex-wrap gap-2 p-2"></div>
+                    <div id="word-bank" class="flex flex-wrap gap-2.5">
+                        ${ex.words.map((w, i) => `<button onclick="addWord('${w}', ${i})" id="word-${i}" class="exercise-card px-5 py-2.5 rounded-2xl font-bold text-base shadow-sm">${w}</button>`).join('')}
+                    </div>`;
+            } else if (ex.type === 'match_pairs') {
+                const rights = [...ex.pairs].map((p, i) => ({ text: p.right, idx: i })).sort(() => Math.random() - 0.5);
+                html += `<div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-3" id="match-left">
+                        ${ex.pairs.map((p, i) => `<button onclick="selectMatchLeft(${i})" id="ml-${i}" class="exercise-card w-full p-4 rounded-2xl font-black text-base text-center">${p.left}</button>`).join('')}
                     </div>
-                    <div id="answer-slots" class="min-h-[70px] border-b-2 border-stone-300 mb-8 flex flex-wrap gap-3 p-2"></div>
-                    <div id="word-bank" class="flex flex-wrap gap-3">
-                        ${ex.words.map((w, i) => `<button onclick="addWord('${w}', ${i})" id="word-${i}" class="exercise-card px-5 py-3 rounded-2xl font-bold text-lg shadow-sm">${w}</button>`).join('')}
+                    <div class="space-y-3" id="match-right">
+                        ${rights.map((r, i) => `<button onclick="selectMatchRight(${r.idx}, ${i})" id="mr-${i}" class="exercise-card w-full p-4 rounded-2xl font-bold text-sm text-center">${r.text}</button>`).join('')}
                     </div>
-                `;
+                </div>`;
             }
 
             content.innerHTML = html;
-            document.getElementById('check-btn').innerText = "Comprobar";
-            document.getElementById('check-btn').className = "btn-primary text-white font-black px-12 py-4 rounded-2xl uppercase tracking-wider w-full md:w-auto ml-auto opacity-50";
+            const btn = document.getElementById('check-btn');
+            btn.innerText = "Comprobar";
+            btn.onclick = checkAnswer;
+            btn.className = "btn-primary text-white font-black px-10 py-3.5 rounded-2xl uppercase tracking-wider w-full md:w-auto ml-auto opacity-50";
         }
 
         window.selectOption = (i) => {
             selectedOption = i;
-            document.querySelectorAll('.exercise-card').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('#exercise-content .option-card').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`opt-${i}`).classList.add('selected');
+            document.getElementById('check-btn').classList.remove('opacity-50');
+        };
+
+        window.selectBlank = (val, i) => {
+            selectedOption = val;
+            document.getElementById('blank-slot').innerText = val;
+            document.querySelectorAll('#exercise-content .option-card').forEach(el => el.classList.remove('selected'));
             document.getElementById(`opt-${i}`).classList.add('selected');
             document.getElementById('check-btn').classList.remove('opacity-50');
         };
@@ -928,72 +1094,105 @@
         window.addWord = (word, i) => {
             const btn = document.getElementById(`word-${i}`);
             if (btn.classList.contains('invisible')) return;
-            
-            selectedWords.push({word, id: i});
+            selectedWords.push({ word, id: i });
             btn.classList.add('invisible');
             renderTranslateSlots();
             document.getElementById('check-btn').classList.remove('opacity-50');
         };
 
-        window.removeWord = (indexInSelected) => {
-            const item = selectedWords[indexInSelected];
+        window.removeWord = (idx) => {
+            const item = selectedWords[idx];
             document.getElementById(`word-${item.id}`).classList.remove('invisible');
-            selectedWords.splice(indexInSelected, 1);
+            selectedWords.splice(idx, 1);
             renderTranslateSlots();
             if (selectedWords.length === 0) document.getElementById('check-btn').classList.add('opacity-50');
         };
 
         function renderTranslateSlots() {
-            const container = document.getElementById('answer-slots');
-            container.innerHTML = selectedWords.map((w, i) => `
-                <button onclick="removeWord(${i})" class="exercise-card px-5 py-3 rounded-2xl font-bold bg-white shadow-sm border-stone-300">${w.word}</button>
-            `).join('');
+            document.getElementById('answer-slots').innerHTML = selectedWords.map((w, i) =>
+                `<button onclick="removeWord(${i})" class="exercise-card px-4 py-2 rounded-xl font-bold bg-white border-stone-300">${w.word}</button>`
+            ).join('');
         }
+
+        window.selectMatchLeft = (i) => {
+            matchLeftSelected = i;
+            document.querySelectorAll('#match-left button').forEach(b => b.classList.remove('selected'));
+            document.getElementById(`ml-${i}`).classList.add('selected');
+        };
+
+        window.selectMatchRight = (pairIdx, domIdx) => {
+            if (matchLeftSelected === null) return;
+            const leftEl = document.getElementById(`ml-${matchLeftSelected}`);
+            const rightEl = document.getElementById(`mr-${domIdx}`);
+            if (matchLeftSelected === pairIdx) {
+                leftEl.classList.remove('selected');
+                leftEl.classList.add('matched');
+                rightEl.classList.add('matched');
+                matchedCount++;
+                matchLeftSelected = null;
+                if (matchedCount === activeLesson.exercises[currentExerciseIndex].pairs.length) {
+                    document.getElementById('check-btn').classList.remove('opacity-50');
+                }
+            } else {
+                rightEl.classList.add('bg-red-100', 'border-red-400');
+                setTimeout(() => rightEl.classList.remove('bg-red-100', 'border-red-400'), 400);
+            }
+        };
 
         window.checkAnswer = () => {
             const ex = activeLesson.exercises[currentExerciseIndex];
-            if (selectedOption === null && selectedWords.length === 0) return;
-            
             let isCorrect = false;
-
-            if (ex.type === 'select') {
+            if (ex.type === 'select' || ex.type === 'context_choice' || ex.type === 'back_translation_check') {
+                if (selectedOption === null) return;
+                isCorrect = selectedOption === ex.answer;
+            } else if (ex.type === 'fill_blank') {
+                if (selectedOption === null) return;
                 isCorrect = selectedOption === ex.answer;
             } else if (ex.type === 'translate') {
-                const userPhrase = selectedWords.map(w => w.word).join(' ');
-                isCorrect = userPhrase === ex.answer;
+                if (selectedWords.length === 0) return;
+                isCorrect = selectedWords.map(w => w.word).join(' ') === ex.answer;
+            } else if (ex.type === 'match_pairs') {
+                if (matchedCount < ex.pairs.length) return;
+                isCorrect = true;
             }
-
-            showResult(isCorrect);
+            showResult(isCorrect, ex);
         };
 
-        function showResult(correct) {
+        function showResult(correct, ex) {
             const overlay = document.getElementById('result-overlay');
             const card = document.getElementById('result-card');
             const content = document.getElementById('result-content');
-            
             overlay.classList.remove('hidden');
             setTimeout(() => card.classList.remove('translate-y-full'), 10);
 
+            const culturalBlock = (ex.retrotraduccion || ex.nota_cultural) ? `
+                <div class="text-left bg-white/80 rounded-2xl p-3.5 border border-stone-200 mb-5 space-y-1 text-sm">
+                    ${ex.retrotraduccion ? `<p><span class="font-black text-stone-700">Retrotraducción:</span> <span class="text-stone-600">${ex.retrotraduccion}</span></p>` : ''}
+                    ${ex.nota_cultural ? `<p><span class="font-black text-amber-700">Nota cultural:</span> <span class="text-stone-600">${ex.nota_cultural}</span></p>` : ''}
+                </div>` : '';
+
             if (correct) {
-                card.className = "w-full max-w-lg bg-green-50 rounded-t-3xl md:rounded-3xl p-8 transform transition-transform";
+                card.className = "w-full max-w-lg bg-green-50 rounded-3xl p-6 sm:p-8 transform transition-transform shadow-2xl";
                 content.innerHTML = `
-                    <div class="flex items-center text-green-700 mb-6">
-                        <i class="fas fa-star text-4xl mr-4 text-amber-500"></i>
-                        <h3 class="text-3xl font-black">¡Anasü! (¡Bien!)</h3>
+                    <div class="flex items-center text-green-700 mb-4">
+                        <i class="fas fa-star text-3xl mr-3 text-amber-500"></i>
+                        <h3 class="text-2xl font-black">¡Anasü! (¡Bien!)</h3>
                     </div>
-                    <button onclick="nextExercise(true)" class="bg-green-600 border-b-4 border-green-800 w-full py-5 rounded-2xl text-white font-black uppercase text-xl">Continuar</button>
+                    ${culturalBlock}
+                    <button onclick="nextExercise(true)" class="bg-green-600 border-b-4 border-green-800 w-full py-4 rounded-2xl text-white font-black uppercase text-lg">Continuar</button>
                 `;
             } else {
-                state.health--;
-                document.getElementById('health-val').innerText = state.health;
-                card.className = "w-full max-w-lg bg-red-50 rounded-t-3xl md:rounded-3xl p-8 transform transition-transform";
+                state.health = Math.max(0, state.health - 1);
+                syncHeaderStats();
+                card.className = "w-full max-w-lg bg-red-50 rounded-3xl p-6 sm:p-8 transform transition-transform shadow-2xl";
                 content.innerHTML = `
-                    <div class="flex items-center text-red-700 mb-6">
-                        <i class="fas fa-circle-exclamation text-4xl mr-4"></i>
-                        <h3 class="text-3xl font-black">Sigue intentando</h3>
+                    <div class="flex items-center text-red-700 mb-3">
+                        <i class="fas fa-circle-exclamation text-3xl mr-3"></i>
+                        <h3 class="text-2xl font-black">Sigue intentando</h3>
                     </div>
-                    <p class="text-red-600 mb-8 font-bold text-lg">Perdiste un corazón. La perseverancia es ley en la Guajira.</p>
-                    <button onclick="nextExercise(false)" class="bg-red-600 border-b-4 border-red-800 w-full py-5 rounded-2xl text-white font-black uppercase text-xl">Entendido</button>
+                    <p class="text-red-600 mb-4 font-bold text-sm">Perdiste un corazón. La perseverancia es clave.</p>
+                    ${culturalBlock}
+                    <button onclick="nextExercise(false)" class="bg-red-600 border-b-4 border-red-800 w-full py-4 rounded-2xl text-white font-black uppercase text-lg">Entendido</button>
                 `;
             }
         }
@@ -1002,10 +1201,8 @@
             const overlay = document.getElementById('result-overlay');
             const card = document.getElementById('result-card');
             card.classList.add('translate-y-full');
-            
             setTimeout(() => {
                 overlay.classList.add('hidden');
-                
                 if (correct) {
                     currentExerciseIndex++;
                     if (currentExerciseIndex >= activeLesson.exercises.length) {
@@ -1015,56 +1212,458 @@
                     }
                 } else {
                     if (state.health <= 0) {
-                        alert("¡Sin vidas! Descansa un poco y vuelve a intentarlo.");
-                        exitLesson();
                         state.health = 5;
-                        document.getElementById('health-val').innerText = state.health;
+                        syncHeaderStats();
+                        exitLesson();
                     } else {
                         renderExercise();
                     }
                 }
-            }, 300);
-        }
+            }, 250);
+        };
 
         function completeLesson() {
             const nextIdx = activeLesson.id + 1;
             if (!state.completedLessons.includes(nextIdx)) {
                 state.completedLessons.push(nextIdx);
-                localStorage.setItem('aribu_progress', JSON.stringify(state.completedLessons));
             }
-            
-            document.getElementById('lesson-progress').style.width = `100%`;
-            
-            const content = document.getElementById('exercise-content');
-            content.innerHTML = `
-                <div class="text-center space-y-8 py-10">
-                    <div class="w-32 h-32 bg-amber-400 rounded-full mx-auto flex items-center justify-center text-white text-6xl shadow-xl border-4 border-white">
+            state.gems += 10;
+            state.streak += 1;
+            syncHeaderStats();
+
+            setLessonProgress(1);
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="text-center space-y-6 py-8">
+                    <div class="w-28 h-28 bg-amber-400 rounded-full mx-auto flex items-center justify-center text-white text-5xl shadow-xl border-4 border-white">
                         <i class="fas fa-trophy"></i>
                     </div>
-                    <h2 class="text-4xl font-black text-stone-800 uppercase">¡Lección Lograda!</h2>
-                    <p class="text-xl font-bold text-stone-500">Has ganado sabiduría y 10 soles de la Guajira.</p>
-                    <div class="flex justify-center space-x-6">
-                        <div class="bg-red-600 text-white p-5 rounded-3xl font-black shadow-lg">
-                            <i class="fas fa-fire mr-2"></i> +1 DÍA
-                        </div>
-                        <div class="bg-amber-500 text-white p-5 rounded-3xl font-black shadow-lg">
-                            <i class="fas fa-sun mr-2"></i> +10
-                        </div>
+                    <h2 class="text-3xl font-black text-stone-800 uppercase">¡Lección Lograda!</h2>
+                    <p class="text-lg font-bold text-stone-500">Has sumado progreso en tu dispositivo sin conexión.</p>
+                    <div class="flex justify-center space-x-4">
+                        <div class="bg-red-600 text-white px-6 py-4 rounded-2xl font-black shadow-lg"><i class="fas fa-fire mr-2"></i> +1 DÍA</div>
+                        <div class="bg-amber-500 text-white px-6 py-4 rounded-2xl font-black shadow-lg"><i class="fas fa-sun mr-2"></i> +10</div>
                     </div>
-                </div>
-            `;
-            
-            document.getElementById('check-btn').innerText = "Regresar al Camino";
-            document.getElementById('check-btn').onclick = exitLesson;
-            document.getElementById('check-btn').classList.remove('opacity-50');
+                </div>`;
+            const btn = document.getElementById('check-btn');
+            btn.innerText = "Regresar al Camino";
+            btn.onclick = exitLesson;
+            btn.classList.remove('opacity-50');
         }
 
+        /* =========================================================
+           2. HISTORIAS + TRADUCTOR + FORMATO ONG
+           ========================================================= */
+        function setStoryLang(lang) {
+            state.storyLang = lang;
+            document.getElementById('lang-es-btn').className = lang === 'es' ? "px-3 py-1.5 rounded-lg bg-white text-stone-800 shadow-sm" : "px-3 py-1.5 rounded-lg text-stone-600";
+            document.getElementById('lang-en-btn').className = lang === 'en' ? "px-3 py-1.5 rounded-lg bg-white text-stone-800 shadow-sm" : "px-3 py-1.5 rounded-lg text-stone-600";
+            if (state.activeStoryId) openStory(state.activeStoryId);
+            else renderStoriesList();
+        }
+
+        function toggleOngStoryMode() {
+            state.ongStoryMode = !state.ongStoryMode;
+            const btn = document.getElementById('ong-format-toggle');
+            btn.className = state.ongStoryMode
+                ? "bg-stone-800 text-amber-400 border-b-4 border-stone-900 text-xs font-black uppercase px-3 py-2 rounded-xl"
+                : "btn-secondary text-xs font-black uppercase px-3 py-2 rounded-xl text-stone-700";
+            if (state.activeStoryId) openStory(state.activeStoryId);
+        }
+
+        function renderStoriesList() {
+            state.activeStoryId = null;
+            document.getElementById('story-reader').classList.add('hidden');
+            const list = document.getElementById('stories-list');
+            list.classList.remove('hidden');
+            list.innerHTML = CORPUS.stories.map(s => `
+                <button onclick="openStory('${s.id}')" class="text-left bg-white border-2 border-stone-200 border-b-4 rounded-2xl p-5 hover:border-red-300 transition flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-red-700 bg-red-50 px-2.5 py-1 rounded-full">${s.categoria}</span>
+                        <h3 class="text-xl font-black text-stone-800 mt-2">${state.storyLang === 'es' ? s.titulo_es : s.titulo_en}</h3>
+                        <p class="text-xs font-bold text-stone-400 mt-1">${s.segmentos.length} segmentos · Traducción integrada ARIBU</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-stone-400 text-xl"></i>
+                </button>
+            `).join('');
+        }
+
+        function openStory(id) {
+            state.activeStoryId = id;
+            const s = CORPUS.stories.find(x => x.id === id);
+            document.getElementById('stories-list').classList.add('hidden');
+            const reader = document.getElementById('story-reader');
+            reader.classList.remove('hidden');
+
+            const header = `
+                <div class="flex items-center justify-between mb-2">
+                    <button onclick="renderStoriesList()" class="text-sm font-black text-stone-500 hover:text-stone-800"><i class="fas fa-arrow-left mr-1.5"></i> Volver</button>
+                    ${state.ongStoryMode ? `<span class="text-xs font-black uppercase bg-stone-800 text-amber-400 px-3 py-1 rounded-full">Guion de Campo ONG</span>` : ''}
+                </div>
+                <h3 class="text-2xl font-black text-stone-800 mb-4">${state.storyLang === 'es' ? s.titulo_es : s.titulo_en}</h3>`;
+
+            const segs = s.segmentos.map((seg, idx) => {
+                const orig = state.storyLang === 'es' ? seg.es : seg.en;
+                const retro = state.storyLang === 'es' ? seg.retro_es : seg.retro_en;
+                const badge = seg.verificado
+                    ? `<span class="text-[10px] font-black uppercase bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full"><i class="fas fa-check mr-1"></i>Verificado</span>`
+                    : `<span class="text-[10px] font-black uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full"><i class="fas fa-flask mr-1"></i>Borrador</span>`;
+
+                if (state.ongStoryMode) {
+                    return `
+                        <div class="bg-stone-800 text-white rounded-2xl p-5 space-y-3 border-b-4 border-stone-900">
+                            <div class="flex justify-between items-center">${badge}<button onclick="openFullscreenCard('${seg.wayuunaiki.replace(/'/g, "\\'")}', '${orig.replace(/'/g, "\\'")}', '${seg.nota.replace(/'/g, "\\'")}')" class="text-xs font-bold text-amber-400 hover:underline"><i class="fas fa-expand mr-1"></i>Ampliar</button></div>
+                            <p class="text-2xl font-black text-white">${seg.wayuunaiki}</p>
+                            <p class="text-sm font-bold text-stone-300">${orig}</p>
+                            <p class="text-xs text-amber-200 bg-white/10 rounded-xl p-2.5"><i class="fas fa-info-circle mr-1"></i> ${seg.nota}</p>
+                        </div>`;
+                }
+
+                return `
+                    <div class="bg-white border-2 border-stone-200 rounded-2xl p-5 space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <p class="text-lg font-bold text-stone-800">${orig}</p>
+                            ${badge}
+                        </div>
+                        <button onclick="document.getElementById('tr-${idx}').classList.toggle('hidden')" class="text-xs font-black uppercase text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl">
+                            <i class="fas fa-language mr-1"></i> Traducir con ARIBU
+                        </button>
+                        <div id="tr-${idx}" class="hidden pt-3 border-t border-stone-100 space-y-1.5">
+                            <p class="text-xl font-black aribu-red">${seg.wayuunaiki}</p>
+                            <p class="text-xs font-bold text-stone-500"><strong>Retrotraducción:</strong> ${retro}</p>
+                            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2">${seg.nota}</p>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            reader.innerHTML = header + `<div class="space-y-4">${segs}</div>`;
+        }
+
+        /* =========================================================
+           3. LLAMADA DE PRÁCTICA (OFFLINE)
+           ========================================================= */
+        let callInterval = null;
+        let callSeconds = 0;
+        let callStep = 0;
+
+        function startVoiceCall() {
+            callSeconds = 0;
+            callStep = 0;
+            document.getElementById('ring-1').classList.remove('hidden');
+            document.getElementById('ring-2').classList.remove('hidden');
+            document.getElementById('call-start-btn').classList.add('hidden');
+            document.getElementById('call-end-btn').classList.remove('hidden');
+            document.getElementById('call-transcript').classList.remove('hidden');
+            document.getElementById('call-options').classList.remove('hidden');
+            document.getElementById('call-status').innerText = "En llamada · Diálogo local verificado";
+
+            clearInterval(callInterval);
+            callInterval = setInterval(() => {
+                callSeconds++;
+                const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const s = String(callSeconds % 60).padStart(2, '0');
+                document.getElementById('call-timer').innerText = `${m}:${s}`;
+            }, 1000);
+
+            renderCallTurn();
+        }
+
+        function renderCallTurn() {
+            const turn = CORPUS.callTurns[callStep];
+            document.getElementById('call-wayuu').innerText = turn.tutorWayuu;
+            document.getElementById('call-translation').innerText = turn.tutorEs;
+            document.getElementById('call-note').innerText = turn.nota;
+
+            const opts = document.getElementById('call-options');
+            if (turn.options.length === 0) {
+                opts.innerHTML = `<button onclick="endVoiceCall()" class="btn-secondary w-full py-3 rounded-2xl font-black text-stone-700">Finalizar práctica</button>`;
+                return;
+            }
+            opts.innerHTML = turn.options.map(o => `
+                <button onclick="pickCallOption(${o.next}, '${o.feedback.replace(/'/g, "\\'")}')" class="w-full text-left bg-stone-50 hover:bg-red-50 border-2 border-stone-200 hover:border-red-300 rounded-2xl px-4 py-3 font-bold text-sm text-stone-800 transition">
+                    <i class="fas fa-microphone mr-2 text-red-600"></i> ${o.label}
+                </button>
+            `).join('');
+        }
+
+        window.pickCallOption = (nextIdx, feedback) => {
+            document.getElementById('call-status').innerText = feedback;
+            callStep = nextIdx;
+            setTimeout(renderCallTurn, 500);
+        };
+
+        function endVoiceCall() {
+            clearInterval(callInterval);
+            document.getElementById('ring-1').classList.add('hidden');
+            document.getElementById('ring-2').classList.add('hidden');
+            document.getElementById('call-start-btn').classList.remove('hidden');
+            document.getElementById('call-end-btn').classList.add('hidden');
+            document.getElementById('call-transcript').classList.add('hidden');
+            document.getElementById('call-options').classList.add('hidden');
+            document.getElementById('call-timer').innerText = "00:00";
+            document.getElementById('call-status').innerText = "Práctica guiada de conversación (Sin conexión)";
+        }
+
+        /* =========================================================
+           4. FICHAS RÁPIDAS ONG
+           ========================================================= */
+        function renderOngCategories() {
+            const cats = ['Todas', ...new Set(CORPUS.ongCards.map(c => c.cat))];
+            document.getElementById('ong-categories').innerHTML = cats.map(c => `
+                <button onclick="setOngCategory('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-black uppercase border-2 transition ${state.ongCategory === c ? 'bg-red-700 text-white border-red-700' : 'bg-white text-stone-600 border-stone-200'}">
+                    ${c}
+                </button>
+            `).join('');
+        }
+
+        function setOngCategory(cat) {
+            state.ongCategory = cat;
+            renderOngCategories();
+            renderOngCards();
+        }
+
+        function renderOngCards() {
+            const q = (document.getElementById('ong-search').value || '').toLowerCase();
+            const filtered = CORPUS.ongCards.filter(c => {
+                const matchCat = state.ongCategory === 'Todas' || c.cat === state.ongCategory;
+                const matchQ = !q || c.wayuu.toLowerCase().includes(q) || c.es.toLowerCase().includes(q) || c.en.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            document.getElementById('ong-cards-grid').innerHTML = filtered.map(c => `
+                <div class="bg-white border-2 border-stone-200 border-b-4 rounded-2xl p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">${c.cat}</span>
+                            <button onclick="openFullscreenCard('${c.wayuu.replace(/'/g, "\\'")}', '${c.es.replace(/'/g, "\\'")}', '${c.nota.replace(/'/g, "\\'")}')" class="text-xs font-black text-red-700 hover:underline">
+                                <i class="fas fa-expand mr-1"></i> Pantalla
+                            </button>
+                        </div>
+                        <p class="text-2xl font-black text-stone-900">${c.wayuu}</p>
+                        <p class="text-sm font-bold text-stone-700">${c.es}</p>
+                        <p class="text-xs font-semibold text-stone-400 italic">${c.en}</p>
+                    </div>
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2">${c.nota}</p>
+                </div>
+            `).join('') || `<p class="text-sm font-bold text-stone-400 col-span-2 text-center py-8">No se encontraron fichas para esa búsqueda.</p>`;
+        }
+
+        function openFullscreenCard(wayuu, meaning, note) {
+            document.getElementById('fullscreen-card-body').innerHTML = `
+                <p class="text-5xl sm:text-6xl font-black text-white leading-tight">${wayuu}</p>
+                <p class="text-2xl font-bold text-stone-300">${meaning}</p>
+                <p class="text-sm text-amber-300 bg-white/10 rounded-2xl p-4 max-w-md mx-auto">${note}</p>
+            `;
+            document.getElementById('fullscreen-card-modal').classList.remove('hidden');
+        }
+
+        function closeFullscreenCard() {
+            document.getElementById('fullscreen-card-modal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN
+           ========================================================= */
+                /* =========================================================
+           PETROGLIFOS RESPONSIVE DE FONDO (SCROLL MORPH + RATÓN)
+           ========================================================= */
+        (function initPetroglyphs() {
+            const layer = document.getElementById('petroglyph-bg-layer');
+            if (!layer) return;
+
+            const GLYPH_COUNT = 6;
+            const glyphs = [];
+
+            // Morfología de cada glifo interpolada según el progreso de scroll (t in [0, 1])
+            function buildGlyphPaths(typeIdx, t, energy) {
+                const warp = Math.sin(t * Math.PI * 2 + typeIdx) * 10 + energy * 7;
+                const spread = 8 + t * 14 + energy * 5;
+                const curl = 4 + Math.cos(t * Math.PI * 2 - typeIdx * 0.7) * 6;
+
+                if (typeIdx % 3 === 0) {
+                    // Glifo espiral / sol rupestre que muta entre espiral abierta y meandro escalonado
+                    const outerR = 34 - t * 6 + energy * 3;
+                    const innerR = 11 + t * 7;
+                    const cx = 50 + warp * 0.35;
+                    const cy = 50 - warp * 0.25;
+                    const spiralD = `M ${cx} ${cy - innerR} C ${cx + innerR + curl} ${cy - innerR}, ${cx + outerR * 0.65} ${cy}, ${cx + outerR * 0.55} ${cy + outerR * 0.45} C ${cx + outerR * 0.35} ${cy + outerR}, ${cx - outerR * 0.75} ${cy + outerR * 0.7}, ${cx - outerR * 0.85} ${cy - warp * 0.4}`;
+                    const raysD = `M ${50 - spread} 14 L 50 ${6 + t * 5} L ${50 + spread} 14 M 14 ${50 - spread} L ${6 + t * 5} 50 L 14 ${50 + spread} M 86 ${50 - spread} L ${94 - t * 5} 50 L 86 ${50 + spread}`;
+                    return { primary: spiralD, secondary: raysD, cx, cy, r: 10 + t * 6 };
+                } else if (typeIdx % 3 === 1) {
+                    // Glifo antropomorfo / máscara rupestre con ojos espiralados que cambian de apertura y trazo
+                    const browY = 30 + (t - 0.5) * 12;
+                    const jawY = 74 + Math.sin(t * Math.PI) * 10;
+                    const cheekX = 24 - t * 5;
+                    const maskD = `M ${cheekX} 26 Q 50 ${12 - warp * 0.4} ${100 - cheekX} 26 L ${100 - cheekX + curl * 0.4} 64 Q 50 ${jawY + warp * 0.4} ${cheekX - curl * 0.4} 64 Z`;
+                    const eyesMouthD = `M 32 ${browY} Q 38 ${browY - 6 - t * 5} 44 ${browY} M 56 ${browY} Q 62 ${browY - 6 - t * 5} 68 ${browY} M 36 ${62 + t * 6} Q 50 ${72 - t * 8 + warp * 0.3} 64 ${62 + t * 6}`;
+                    return { primary: maskD, secondary: eyesMouthD, cx: 50, cy: 46, r: 5 + t * 4 };
+                } else {
+                    // Glifo zig-zag / corriente de agua y greca escalonada que cambia de amplitud
+                    const amp = 12 + t * 14 + energy * 4;
+                    const waveD = `M 12 ${34 - warp * 0.3} L 32 ${34 - amp} L 52 ${34 + amp * 0.6} L 72 ${34 - amp * 0.8} L 88 ${34 + warp * 0.3}`;
+                    const grecaD = `M 18 ${62 + warp * 0.25} H 42 V ${48 - t * 6} H 64 V ${74 + t * 5} H 82`;
+                    return { primary: waveD, secondary: grecaD, cx: 50, cy: 50, r: 4 + t * 3 };
+                }
+            }
+
+            // Posiciones base responsive (%) para distribuir los petroglifos sin tapar el contenido
+            const slots = [
+                { x: 8,  y: 16, speed: 0.22, rotBase: -12 },
+                { x: 84, y: 22, speed: -0.28, rotBase: 14 },
+                { x: 12, y: 52, speed: 0.34, rotBase: 8 },
+                { x: 82, y: 58, speed: -0.24, rotBase: -16 },
+                { x: 14, y: 84, speed: 0.26, rotBase: 10 },
+                { x: 80, y: 82, speed: -0.32, rotBase: -8 }
+            ];
+
+            layer.innerHTML = '';
+            slots.forEach((slot, idx) => {
+                const el = document.createElement('div');
+                el.className = 'petroglyph-glyph';
+                el.style.left = `${slot.x}%`;
+                el.style.top = `${slot.y}%`;
+                el.innerHTML = `
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="petro-fill" cx="50" cy="50" r="8"></circle>
+                        <path class="petro-stroke" stroke-width="3.2" d=""></path>
+                        <path class="petro-stroke" stroke-width="2.4" d=""></path>
+                    </svg>
+                `;
+                layer.appendChild(el);
+                glyphs.push({
+                    el,
+                    slot,
+                    idx,
+                    primaryPath: el.querySelectorAll('.petro-stroke')[0],
+                    secondaryPath: el.querySelectorAll('.petro-stroke')[1],
+                    centerDot: el.querySelector('.petro-fill'),
+                    impulseX: 0,
+                    impulseY: 0,
+                    impulseRot: 0,
+                    energy: 0
+                });
+            });
+
+            let scrollProgress = 0;
+            let lastScrollY = window.scrollY || 0;
+            let scrollVelocity = 0;
+            let pointerX = 0.5;
+            let pointerY = 0.5;
+            let pointerSpeed = 0;
+            let lastPointerTime = performance.now();
+
+            function updateScrollProgress() {
+                const doc = document.documentElement;
+                const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+                const curY = window.scrollY || 0;
+                const delta = curY - lastScrollY;
+                lastScrollY = curY;
+                scrollVelocity = Math.min(1, Math.abs(delta) / 28);
+                scrollProgress = Math.max(0, Math.min(1, curY / maxScroll));
+            }
+
+            window.addEventListener('scroll', () => {
+                updateScrollProgress();
+                glyphs.forEach((g) => {
+                    g.energy = Math.min(1, Math.max(g.energy, 0.35 + scrollVelocity * 0.65));
+                });
+            }, { passive: true });
+
+            // Reacción continua al movimiento del ratón / puntero
+            window.addEventListener('pointermove', (e) => {
+                const now = performance.now();
+                const dt = Math.max(16, now - lastPointerTime);
+                lastPointerTime = now;
+
+                const prevX = pointerX;
+                const prevY = pointerY;
+                pointerX = e.clientX / Math.max(1, window.innerWidth);
+                pointerY = e.clientY / Math.max(1, window.innerHeight);
+
+                const dist = Math.hypot(pointerX - prevX, pointerY - prevY);
+                pointerSpeed = Math.min(1, (dist * 1000) / dt);
+
+                glyphs.forEach((g) => {
+                    const gx = g.slot.x / 100;
+                    const gy = g.slot.y / 100;
+                    const dx = gx - pointerX;
+                    const dy = gy - pointerY;
+                    const d = Math.hypot(dx, dy);
+                    if (d < 0.45) {
+                        const influence = (1 - d / 0.45) * (0.4 + pointerSpeed);
+                        g.energy = Math.min(1, g.energy + influence * 0.35);
+                        g.impulseX += dx * influence * 28;
+                        g.impulseY += dy * influence * 28;
+                        g.impulseRot += (dx - dy) * influence * 22;
+                    }
+                });
+            }, { passive: true });
+
+            // Reacción en cada clic / interacción sobre la interfaz
+            window.addEventListener('pointerdown', (e) => {
+                const clickX = e.clientX / Math.max(1, window.innerWidth);
+                const clickY = e.clientY / Math.max(1, window.innerHeight);
+
+                glyphs.forEach((g) => {
+                    const gx = g.slot.x / 100;
+                    const gy = g.slot.y / 100;
+                    const dx = gx - clickX;
+                    const dy = gy - clickY;
+                    const d = Math.max(0.08, Math.hypot(dx, dy));
+                    const wave = Math.max(0.25, 1.2 - d);
+
+                    g.energy = 1;
+                    g.impulseX += (dx / d) * 26 * wave;
+                    g.impulseY += (dy / d) * 26 * wave;
+                    g.impulseRot += (g.idx % 2 === 0 ? 1 : -1) * 28 * wave;
+
+                    g.el.classList.remove('petro-pulse');
+                    void g.el.offsetWidth;
+                    g.el.classList.add('petro-pulse');
+                });
+            });
+
+            function renderLoop() {
+                scrollVelocity *= 0.9;
+                pointerSpeed *= 0.92;
+
+                const isMobile = window.innerWidth < 640;
+                const parallaxScale = isMobile ? 0.55 : 1;
+
+                glyphs.forEach((g) => {
+                    g.energy *= 0.94;
+                    g.impulseX *= 0.88;
+                    g.impulseY *= 0.88;
+                    g.impulseRot *= 0.88;
+
+                    const localT = Math.max(0, Math.min(1, (scrollProgress + g.idx * 0.08) % 1));
+                    const shapes = buildGlyphPaths(g.idx, localT, g.energy);
+
+                    g.primaryPath.setAttribute('d', shapes.primary);
+                    g.secondaryPath.setAttribute('d', shapes.secondary);
+                    g.centerDot.setAttribute('cx', shapes.cx.toFixed(1));
+                    g.centerDot.setAttribute('cy', shapes.cy.toFixed(1));
+                    g.centerDot.setAttribute('r', shapes.r.toFixed(1));
+
+                    const scrollShiftY = (scrollProgress - 0.5) * 140 * g.slot.speed * parallaxScale;
+                    const cursorShiftX = (pointerX - 0.5) * -36 * parallaxScale + g.impulseX * parallaxScale;
+                    const cursorShiftY = (pointerY - 0.5) * -36 * parallaxScale + g.impulseY * parallaxScale;
+                    const rot = g.slot.rotBase + scrollProgress * 95 * (g.slot.speed >= 0 ? 1 : -1) + g.impulseRot;
+                    const scale = 1 + g.energy * 0.16;
+
+                    g.el.style.transform = `translate3d(${cursorShiftX.toFixed(1)}px, ${(scrollShiftY + cursorShiftY).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+                    g.el.style.opacity = Math.min(0.32, (isMobile ? 0.11 : 0.14) + g.energy * 0.14).toFixed(3);
+                });
+
+                requestAnimationFrame(renderLoop);
+            }
+
+            updateScrollProgress();
+            requestAnimationFrame(renderLoop);
+        })();
+
+        updateNetworkBadge();
+        syncHeaderStats();
         initPath();
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js");
-    });
-  }
     </script>
-</body></html>
-</body></html>
+</body>
+</html>
